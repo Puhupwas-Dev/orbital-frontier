@@ -14,9 +14,12 @@ import { dailyLabel, dailySeed, readDailyRecord, saveDailyRecord } from './game/
 import { unlockAchievements } from './game/achievements';
 import { installRecords, renderAchievements, renderJournal } from './ui/records';
 import { exportJournal, recordFlight } from './game/journal';
+import { clearCheckpoint, readCheckpoint, saveCheckpoint } from './game/checkpoint';
 
 renderInterface(element('app'));
 installRecords();
+document.querySelector('.launch-row')!.insertAdjacentHTML('afterend', '<button id="restore-flight" class="text-button" hidden>Continue saved expedition</button>');
+document.querySelector('#pause-screen .overlay-panel')!.insertAdjacentHTML('beforeend', '<button id="save-exit" class="secondary-button">Save expedition &amp; return home</button>');
 document.querySelector('.result-panel')!.insertAdjacentHTML('beforeend', '<p id="achievement-note" class="achievement-note"></p>');
 element('hud').insertAdjacentHTML('beforeend', '<div id="hazard-warning" class="hazard-warning" role="status"></div>');
 element('hud').insertAdjacentHTML('beforeend', '<div id="flight-tools" class="flight-tools"><button id="camera-button">Camera · chase <kbd>C</kbd></button></div>');
@@ -39,6 +42,9 @@ volumeControl.addEventListener('change', () => saveFlightSettings(flightSettings
 const targeting = new Targeting();
 let world: OrbitalWorld | undefined;
 let flight: FlightState | null = null;
+let restoredFlight: FlightState | null = null;
+let checkpointTimer = 0;
+element('restore-flight').hidden = !readCheckpoint();
 let missionId: MissionId = 'survey';
 let previousTime = performance.now();
 let accumulator = 0;
@@ -119,7 +125,13 @@ function launch(): void {
   void audio.unlock();
   controls.clear();
   controls.active = true;
-  flight = createFlight(missionId);
+  const wasRestored = restoredFlight !== null;
+  flight = restoredFlight ?? createFlight(missionId);
+  restoredFlight = null;
+  missionId = flight.mission.id;
+  flight.phase = 'flying';
+  clearCheckpoint();
+  checkpointTimer = 0;
   targeting.reset();
   world.load(flight);
   world.setMenu(false);
@@ -135,12 +147,13 @@ function launch(): void {
   accumulator = hudTimer = 0;
   updateHUD();
   element<HTMLButtonElement>('pause-button').focus({ preventScroll: true });
-  showToast('Survey signal acquired. First core straight ahead.');
+  showToast(wasRestored ? 'Expedition restored. Follow your selected signal.' : 'Survey signal acquired. First core straight ahead.');
 }
 
 function pause(): void {
   if (!flight || flight.phase !== 'flying') return;
   flight.phase = 'paused';
+  saveCheckpoint(flight);
   controls.active = false;
   controls.clear();
   audio.update(0, false, false);
@@ -161,6 +174,8 @@ function resume(): void {
 }
 
 function home(): void {
+  clearCheckpoint();
+  element('restore-flight').hidden = true;
   flight = null;
   controls.active = false;
   controls.clear();
@@ -182,6 +197,7 @@ function showResult(): void {
   controls.active = false;
   controls.clear();
   const complete = flight.phase === 'complete';
+  clearCheckpoint();
   recordFlight(flight);
   const unlocked = unlockAchievements(flight);
   element('achievement-note').textContent = unlocked.length ? `Milestones earned: ${unlocked.map(a => a.title).join(' · ')}` : '';
@@ -255,6 +271,8 @@ function animate(now: number): void {
   previousTime = now;
   const input = controls.sample();
   if (flight?.phase === 'flying') {
+    checkpointTimer += dt;
+    if (checkpointTimer >= 5) { saveCheckpoint(flight); checkpointTimer = 0; }
     accumulator += dt;
     while (accumulator >= fixedStep && flight.phase === 'flying') {
       const events = stepFlight(flight, input, fixedStep);
@@ -286,6 +304,20 @@ function animate(now: number): void {
 }
 
 element('launch-button').addEventListener('click', launch);
+element('restore-flight').addEventListener('click', () => {
+  restoredFlight = readCheckpoint();
+  if (restoredFlight) launch();
+  else { element('restore-flight').hidden = true; showToast('That saved expedition is unavailable. Start a new flight.'); }
+});
+element('save-exit').addEventListener('click', () => {
+  if (!flight) return;
+  const saved = flight;
+  home();
+  const stored = saveCheckpoint(saved);
+  element('restore-flight').hidden = !stored;
+  showToast(stored ? 'Expedition saved in this browser.' : 'Browser storage is unavailable. The expedition could not be saved.');
+});
+window.addEventListener('beforeunload', () => { if (flight) saveCheckpoint(flight); });
 function cycleTarget(): void {
   if (!flight || flight.phase !== 'flying') return;
   const target = targeting.cycle(flight);
