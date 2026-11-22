@@ -15,6 +15,7 @@ import { unlockAchievements } from './game/achievements';
 import { installRecords, renderAchievements, renderJournal } from './ui/records';
 import { exportJournal, recordFlight } from './game/journal';
 import { clearCheckpoint, readCheckpoint, saveCheckpoint } from './game/checkpoint';
+import { installTacticalMap, mapCoordinates, renderTacticalMap } from './ui/tactical-map';
 
 renderInterface(element('app'));
 installRecords();
@@ -40,6 +41,12 @@ updateVolume();
 volumeControl.addEventListener('input', updateVolume);
 volumeControl.addEventListener('change', () => saveFlightSettings(flightSettings));
 const targeting = new Targeting();
+installTacticalMap(id => {
+  if (flight && targeting.select(flight, id)) {
+    renderTacticalMap(flight, targeting);
+    updateHUD();
+  }
+});
 let world: OrbitalWorld | undefined;
 let flight: FlightState | null = null;
 let restoredFlight: FlightState | null = null;
@@ -58,6 +65,7 @@ const controls = new FlightControls(key => {
   if (key === 'KeyQ') cycleTarget();
   if (key === 'KeyC') changeCamera();
   if (key === 'KeyF') pulseShield();
+  if (key === 'KeyT') openMap();
   if (key === 'Escape' && flight) {
     if (flight.phase === 'flying') pause(); else if (flight.phase === 'paused') resume();
   }
@@ -371,6 +379,21 @@ function openDialog(id: string): void {
   element<HTMLDialogElement>(id).showModal();
 }
 element('manual-button').addEventListener('click', () => openDialog('manual-dialog'));
+function openMap(): void {
+  if (!flight || (flight.phase !== 'flying' && flight.phase !== 'paused')) return;
+  renderTacticalMap(flight, targeting);
+  openDialog('map-dialog');
+}
+element('map-button').addEventListener('click', openMap);
+element('sector-map').addEventListener('click', event => {
+  if (!flight) return;
+  const point = mapCoordinates(element<HTMLCanvasElement>('sector-map'), event.clientX, event.clientY);
+  const nearest = flight.cores.filter(core => !core.collected).sort((a, b) => distance(a, point) - distance(b, point))[0];
+  if (nearest && distance(nearest, point) < 45 && targeting.select(flight, nearest.id)) {
+    renderTacticalMap(flight, targeting);
+    updateHUD();
+  }
+});
 element('records-button').addEventListener('click', () => { renderAchievements(); renderJournal(); openDialog('records-dialog'); });
 element('export-journal').addEventListener('click', exportJournal);
 element('settings-button').addEventListener('click', () => openDialog('settings-dialog'));

@@ -5,7 +5,7 @@ export function drawRadar(canvas: HTMLCanvasElement, state: FlightState): void {
   if (!context) return;
   const radius = 77, center = 90;
   const scale = radius / WORLD_RADIUS;
-  context.setTransform(2, 0, 0, 2, 0, 0);
+  context.setTransform(canvas.width / 180, 0, 0, canvas.height / 180, 0, 0);
   context.clearRect(0, 0, 180, 180);
   context.strokeStyle = 'rgba(190,220,207,.13)';
   context.lineWidth = 0.6;

@@ -24,6 +24,12 @@ export class Targeting {
     this.selected = null;
   }
 
+  select(state: FlightState, id: number): boolean {
+    if (!state.cores.some(core => core.id === id && !core.collected)) return false;
+    this.selected = id;
+    return true;
+  }
+
   target(state: FlightState): NavigationTarget {
     const remaining = state.cores.filter(core => !core.collected);
     if (!remaining.length) return { id: null, x: 0, z: 0, label: 'Extraction station' };

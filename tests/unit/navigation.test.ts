@@ -23,4 +23,14 @@ describe('target navigation', () => {
     expect(steeringAdvice(-Math.PI / 2)).toBe('Turn left 90°');
     expect(steeringAdvice(0)).toBe('On course');
   });
+
+  it('accepts an explicit map target only while its signal remains available', () => {
+    const state = createFlight('survey');
+    const targeting = new Targeting();
+    expect(targeting.select(state, 4)).toBe(true);
+    expect(targeting.target(state).id).toBe(4);
+    state.cores[4].collected = true;
+    expect(targeting.select(state, 4)).toBe(false);
+    expect(targeting.select(state, 100)).toBe(false);
+  });
 });
