@@ -12,7 +12,8 @@ import { nextCameraMode, readFlightSettings, saveFlightSettings } from './game/s
 import { activateShield, shieldStatus } from './game/shield';
 import { dailyLabel, dailySeed, readDailyRecord, saveDailyRecord } from './game/daily';
 import { unlockAchievements } from './game/achievements';
-import { installRecords, renderAchievements } from './ui/records';
+import { installRecords, renderAchievements, renderJournal } from './ui/records';
+import { exportJournal, recordFlight } from './game/journal';
 
 renderInterface(element('app'));
 installRecords();
@@ -181,6 +182,7 @@ function showResult(): void {
   controls.active = false;
   controls.clear();
   const complete = flight.phase === 'complete';
+  recordFlight(flight);
   const unlocked = unlockAchievements(flight);
   element('achievement-note').textContent = unlocked.length ? `Milestones earned: ${unlocked.map(a => a.title).join(' · ')}` : '';
   const score = complete ? flight.score : flight.collected * 1000;
@@ -337,7 +339,8 @@ function openDialog(id: string): void {
   element<HTMLDialogElement>(id).showModal();
 }
 element('manual-button').addEventListener('click', () => openDialog('manual-dialog'));
-element('records-button').addEventListener('click', () => { renderAchievements(); openDialog('records-dialog'); });
+element('records-button').addEventListener('click', () => { renderAchievements(); renderJournal(); openDialog('records-dialog'); });
+element('export-journal').addEventListener('click', exportJournal);
 element('settings-button').addEventListener('click', () => openDialog('settings-dialog'));
 document.querySelectorAll<HTMLButtonElement>('[data-close-dialog]').forEach(button => button.addEventListener('click', () => button.closest('dialog')?.close()));
 document.querySelectorAll<HTMLDialogElement>('dialog').forEach(dialog => {
