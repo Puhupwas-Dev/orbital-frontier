@@ -11,8 +11,12 @@ import { assessHazards } from './game/hazards';
 import { nextCameraMode, readFlightSettings, saveFlightSettings } from './game/settings';
 import { activateShield, shieldStatus } from './game/shield';
 import { dailyLabel, dailySeed, readDailyRecord, saveDailyRecord } from './game/daily';
+import { unlockAchievements } from './game/achievements';
+import { installRecords, renderAchievements } from './ui/records';
 
 renderInterface(element('app'));
+installRecords();
+document.querySelector('.result-panel')!.insertAdjacentHTML('beforeend', '<p id="achievement-note" class="achievement-note"></p>');
 element('hud').insertAdjacentHTML('beforeend', '<div id="hazard-warning" class="hazard-warning" role="status"></div>');
 element('hud').insertAdjacentHTML('beforeend', '<div id="flight-tools" class="flight-tools"><button id="camera-button">Camera · chase <kbd>C</kbd></button></div>');
 document.querySelector('.ship-instruments')!.insertAdjacentHTML('beforeend', '<div class="system-readouts"><span>ENGINE HEAT</span><strong id="heat-value">0%</strong></div>');
@@ -177,6 +181,8 @@ function showResult(): void {
   controls.active = false;
   controls.clear();
   const complete = flight.phase === 'complete';
+  const unlocked = unlockAchievements(flight);
+  element('achievement-note').textContent = unlocked.length ? `Milestones earned: ${unlocked.map(a => a.title).join(' · ')}` : '';
   const score = complete ? flight.score : flight.collected * 1000;
   const previousBest = missionId === 'daily' ? readDailyRecord(flight.mission.seed) : preferences.scores[missionId] ?? 0;
   const newBest = complete && !flight.mission.practice && score > previousBest;
@@ -331,6 +337,7 @@ function openDialog(id: string): void {
   element<HTMLDialogElement>(id).showModal();
 }
 element('manual-button').addEventListener('click', () => openDialog('manual-dialog'));
+element('records-button').addEventListener('click', () => { renderAchievements(); openDialog('records-dialog'); });
 element('settings-button').addEventListener('click', () => openDialog('settings-dialog'));
 document.querySelectorAll<HTMLButtonElement>('[data-close-dialog]').forEach(button => button.addEventListener('click', () => button.closest('dialog')?.close()));
 document.querySelectorAll<HTMLDialogElement>('dialog').forEach(dialog => {

@@ -14,6 +14,11 @@
   font: 10px var(--mono);
   margin: 10px 0;
 }
+.record-list { padding: 0; list-style: none; margin: 20px 0; }
+.record-list li { padding: 13px 0; border-top: 1px solid var(--line); display: grid; gap: 6px; }
+.record-list strong { font-size: 12px; font-weight: 500; color: var(--muted); }
+.record-list span { font-size: 10px; color: var(--muted); line-height: 1.6; }
+.record-list .earned strong, .achievement-note { color: var(--mint); }
 .mission-tabs { display: grid; grid-template-columns: repeat(2, 1fr); }
 .mission-tab { padding-left: 5px; }
 .system-readouts {

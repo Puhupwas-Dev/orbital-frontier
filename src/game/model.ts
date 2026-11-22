@@ -40,6 +40,7 @@ export interface FlightState {
   shieldTime: number;
   shieldCooldown: number;
   supplies: Supply[];
+  metrics: { damageTaken: number; maxSpeed: number; boostSeconds: number; travelled: number };
 }
 export type FlightEvent = { type: 'collect'; id: number } | { type: 'supply'; kind: Supply['kind']; id: number } | { type: 'impact'; damage: number } | { type: 'complete' | 'failed' };
 
@@ -103,6 +104,7 @@ export function createFlight(missionId: MissionId, sectorSeed?: number): FlightS
     heat: 0, overheated: false,
     shieldTime: 0, shieldCooldown: 0,
     supplies: generateSupplies(cores, asteroids),
+    metrics: { damageTaken: 0, maxSpeed: 0, boostSeconds: 0, travelled: 0 },
   };
 }
 
@@ -152,6 +154,7 @@ export function stepFlight(state: FlightState, input: FlightInput, delta: number
   }
   if (!state.boosting) state.heat = Math.max(0, state.heat - 22 * dt);
   const acceleration = 32 * thrust * dt + 49 * thrust * boostedTime;
+  state.metrics.boostSeconds += boostedTime;
   state.velocity.x += Math.sin(state.heading) * acceleration;
   state.velocity.z -= Math.cos(state.heading) * acceleration;
   const drag = Math.exp(-(input.brake ? 5 : thrust === 0 ? 1.25 : 0.4) * dt);
@@ -168,6 +171,8 @@ export function stepFlight(state: FlightState, input: FlightInput, delta: number
   const previous = { ...state.position };
   state.position.x += state.velocity.x * dt;
   state.position.z += state.velocity.z * dt;
+  state.metrics.maxSpeed = Math.max(state.metrics.maxSpeed, speed(state));
+  state.metrics.travelled += distance(previous, state.position);
   for (const core of state.cores) {
     if (!core.collected && closestApproach(previous, state.position, core) < CORE_RADIUS) {
       core.collected = true;
@@ -181,6 +186,7 @@ export function stepFlight(state: FlightState, input: FlightInput, delta: number
     if (collision || outOfBounds) {
       const damage = state.mission.practice || state.shieldTime > 0 ? 0 : outOfBounds ? 9 : clamp(Math.round(speed(state) * 0.34), 9, 32);
       state.hull = Math.max(0, state.hull - damage);
+      state.metrics.damageTaken += damage;
       state.immunity = 1.25;
       if (collision) {
         const separation = distance(state.position, collision);
