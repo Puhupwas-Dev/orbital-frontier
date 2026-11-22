@@ -16,6 +16,17 @@ element('hud').insertAdjacentHTML('beforeend', '<div id="flight-tools" class="fl
 const preferences = readPreferences();
 const flightSettings = readFlightSettings();
 const audio = new FlightAudio();
+element('settings-dialog').insertAdjacentHTML('beforeend', `<div class="setting-row"><label for="volume-setting">Audio volume <output id="volume-output"></output></label><input id="volume-setting" type="range" min="0" max="100" step="5"></div>`);
+const volumeControl = element<HTMLInputElement>('volume-setting');
+volumeControl.value = String(flightSettings.volume * 100);
+function updateVolume(): void {
+  flightSettings.volume = Number(volumeControl.value) / 100;
+  audio.setVolume(flightSettings.volume);
+  element('volume-output').textContent = `${Math.round(flightSettings.volume * 100)}%`;
+}
+updateVolume();
+volumeControl.addEventListener('input', updateVolume);
+volumeControl.addEventListener('change', () => saveFlightSettings(flightSettings));
 const targeting = new Targeting();
 let world: OrbitalWorld | undefined;
 let flight: FlightState | null = null;

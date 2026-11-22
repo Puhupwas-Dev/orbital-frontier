@@ -1,6 +1,7 @@
 export type CameraMode = 'chase' | 'overhead' | 'close';
 export interface FlightSettings {
   camera: CameraMode;
+  volume: number;
 }
 
 const KEY = 'orbital-frontier:cockpit';
@@ -9,9 +10,12 @@ export const CAMERA_MODES: readonly CameraMode[] = ['chase', 'overhead', 'close'
 export function readFlightSettings(storage?: Pick<Storage, 'getItem'>): FlightSettings {
   try {
     const saved = JSON.parse((storage ?? localStorage).getItem(KEY) ?? '{}');
-    return { camera: CAMERA_MODES.includes(saved?.camera) ? saved.camera : 'chase' };
+    return {
+      camera: CAMERA_MODES.includes(saved?.camera) ? saved.camera : 'chase',
+      volume: typeof saved?.volume === 'number' && Number.isFinite(saved.volume) ? Math.max(0, Math.min(1, saved.volume)) : 0.7,
+    };
   } catch {
-    return { camera: 'chase' };
+    return { camera: 'chase', volume: 0.7 };
   }
 }
 

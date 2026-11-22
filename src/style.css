@@ -14,6 +14,9 @@
   font: 10px var(--mono);
   margin: 10px 0;
 }
+.setting-row label { font-size: 12px; }
+.setting-row output { display: block; color: var(--mint); font: 10px var(--mono); margin-top: 7px; }
+.setting-row input[type="range"] { accent-color: var(--mint); width: 140px; }
 .flight-tools {
   position: absolute;
   right: 4.5%;

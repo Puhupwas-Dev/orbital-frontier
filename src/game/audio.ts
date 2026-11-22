@@ -4,13 +4,19 @@ export class FlightAudio {
   private engine?: GainNode;
   private engineOscillator?: OscillatorNode;
   muted = false;
+  private volume = 0.7;
+
+  setVolume(volume: number): void {
+    this.volume = Math.max(0, Math.min(1, volume));
+    this.setMuted(this.muted);
+  }
 
   async unlock(): Promise<void> {
     try {
       if (!this.context) {
         this.context = new AudioContext();
         this.master = this.context.createGain();
-        this.master.gain.value = this.muted ? 0 : 0.24;
+        this.master.gain.value = this.muted ? 0 : 0.24 * this.volume;
         this.master.connect(this.context.destination);
         this.engine = this.context.createGain();
         this.engine.gain.value = 0;
@@ -27,7 +33,7 @@ export class FlightAudio {
 
   setMuted(muted: boolean): void {
     this.muted = muted;
-    if (this.master && this.context) this.master.gain.setTargetAtTime(muted ? 0 : 0.24, this.context.currentTime, 0.04);
+    if (this.master && this.context) this.master.gain.setTargetAtTime(muted ? 0 : 0.24 * this.volume, this.context.currentTime, 0.04);
   }
 
   update(speed: number, boost: boolean, flying: boolean): void {
