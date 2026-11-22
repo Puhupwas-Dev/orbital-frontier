@@ -102,7 +102,7 @@ function selectMission(id: MissionId): void {
     button.classList.toggle('selected', selected);
     button.setAttribute('aria-pressed', String(selected));
   });
-  element('mission-duration').textContent = formatTime(mission.duration);
+  element('mission-duration').textContent = mission.practice ? 'OPEN' : formatTime(mission.duration);
   element('mission-description').textContent = mission.description;
   const best = preferences.scores[id];
   element('best-score').textContent = best ? `PERSONAL BEST / ${best.toLocaleString()}` : 'YOUR NEXT FRONTIER AWAITS';
@@ -178,7 +178,7 @@ function showResult(): void {
   const complete = flight.phase === 'complete';
   const score = complete ? flight.score : flight.collected * 1000;
   const previousBest = preferences.scores[missionId] ?? 0;
-  const newBest = complete && score > previousBest;
+  const newBest = complete && !flight.mission.practice && score > previousBest;
   if (newBest) { preferences.scores[missionId] = score; savePreferences(preferences); }
   element('result-eyebrow').textContent = complete ? 'EXPEDITION COMPLETE / MISSION DEBRIEF' : 'SIGNAL LOST / MISSION DEBRIEF';
   element('result-title').textContent = complete ? 'Welcome home.' : 'One more flight.';
@@ -204,8 +204,8 @@ function updateHUD(): void {
   const hazard = assessHazards(flight);
   element('hazard-warning').textContent = hazard.message;
   element('hazard-warning').dataset.severity = hazard.severity;
-  element('mission-clock').textContent = formatTime(flight.mission.duration - flight.elapsed);
-  element('mission-clock').classList.toggle('danger', flight.mission.duration - flight.elapsed < 30);
+  element('mission-clock').textContent = flight.mission.practice ? 'OPEN' : formatTime(flight.mission.duration - flight.elapsed);
+  element('mission-clock').classList.toggle('danger', !flight.mission.practice && flight.mission.duration - flight.elapsed < 30);
   element('ship-speed').textContent = Math.round(speed(flight)).toString().padStart(3, '0');
   element('hull-value').textContent = `${Math.round(flight.hull)}%`;
   element('fuel-value').textContent = `${Math.round(flight.fuel)}%`;

@@ -1,6 +1,6 @@
 import { generateSupplies, recoverSupplies, type Supply } from './supplies';
 
-export type MissionId = 'survey' | 'deep' | 'rush';
+export type MissionId = 'survey' | 'deep' | 'rush' | 'practice';
 export type Phase = 'flying' | 'paused' | 'complete' | 'failed';
 export interface Vec2 { x: number; z: number }
 export interface FlightInput { thrust: number; steer: number; boost: boolean; brake: boolean; dock: boolean }
@@ -16,6 +16,7 @@ export interface Mission {
   asteroids: number;
   spread: number;
   seed: number;
+  practice?: boolean;
 }
 export interface FlightState {
   mission: Mission;
@@ -45,6 +46,7 @@ export const MISSIONS: readonly Mission[] = [
   { id: 'survey', name: 'First light', subtitle: 'Survey expedition', description: 'Find six lost survey cores. A quiet sector, with room to learn.', cores: 6, duration: 300, asteroids: 85, spread: 260, seed: 81427 },
   { id: 'deep', name: 'The outer belt', subtitle: 'Deep-field expedition', description: 'Eight cores in a denser asteroid field. Watch your hull.', cores: 8, duration: 360, asteroids: 160, spread: 330, seed: 19471 },
   { id: 'rush', name: 'Against the dark', subtitle: 'Timed expedition', description: 'Recover six cores before the four-minute extraction window closes.', cores: 6, duration: 240, asteroids: 115, spread: 300, seed: 65924 },
+  { id: 'practice', name: 'Flight school', subtitle: 'Practice sector', description: 'Learn recovery and docking with three cores, no damage, and an open extraction window. Practice flights do not set scores.', cores: 3, duration: 900, asteroids: 12, spread: 140, seed: 30112, practice: true },
 ];
 
 export const IDLE_INPUT: FlightInput = { thrust: 0, steer: 0, boost: false, brake: false, dock: false };
@@ -110,6 +112,7 @@ export function closestApproach(start: Vec2, end: Vec2, target: Vec2): number {
 }
 
 export function calculateScore(state: FlightState): number {
+  if (state.mission.practice) return 0;
   return state.collected * 1000 + Math.round(state.hull * 15) + Math.floor(Math.max(0, state.mission.duration - state.elapsed)) * 10;
 }
 
@@ -121,11 +124,11 @@ export function stepFlight(state: FlightState, input: FlightInput, delta: number
   if (state.phase !== 'flying' || !Number.isFinite(delta) || delta <= 0) return [];
   const dt = Math.min(delta, 0.05);
   const events: FlightEvent[] = [];
-  state.elapsed = Math.min(state.mission.duration, state.elapsed + dt);
+  state.elapsed = state.mission.practice ? state.elapsed + dt : Math.min(state.mission.duration, state.elapsed + dt);
   state.immunity = Math.max(0, state.immunity - dt);
   state.shieldTime = Math.max(0, state.shieldTime - dt);
   state.shieldCooldown = Math.max(0, state.shieldCooldown - dt);
-  if (state.elapsed >= state.mission.duration) {
+  if (!state.mission.practice && state.elapsed >= state.mission.duration) {
     state.phase = 'failed';
     state.failure = 'The extraction window closed. Your survey cores are still out there.';
     return [{ type: 'failed' }];
@@ -173,7 +176,7 @@ export function stepFlight(state: FlightState, input: FlightInput, delta: number
     const collision = state.asteroids.find(a => closestApproach(previous, state.position, a) < a.radius + 2.7);
     const outOfBounds = distance(state.position) > WORLD_RADIUS;
     if (collision || outOfBounds) {
-      const damage = state.shieldTime > 0 ? 0 : outOfBounds ? 9 : clamp(Math.round(speed(state) * 0.34), 9, 32);
+      const damage = state.mission.practice || state.shieldTime > 0 ? 0 : outOfBounds ? 9 : clamp(Math.round(speed(state) * 0.34), 9, 32);
       state.hull = Math.max(0, state.hull - damage);
       state.immunity = 1.25;
       if (collision) {
