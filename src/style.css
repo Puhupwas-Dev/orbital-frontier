@@ -14,6 +14,30 @@
   font: 10px var(--mono);
   margin: 10px 0;
 }
+.setting-row select {
+  max-width: 180px;
+  padding: 8px;
+  background: #101a18;
+  color: #e9eee7;
+  border: 1px solid var(--line);
+  font: 10px var(--mono);
+}
+.setting-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--mint); }
+#app[data-contrast="true"] { --muted: #c4d8cc; --line: rgba(215,255,233,.5); --mint: #c5ffe3; }
+#app[data-contrast="true"] .grain { display: none; }
+#app[data-contrast="true"] .ship-instruments,
+#app[data-contrast="true"] .navigation-hud,
+#app[data-contrast="true"] .mission-hud { background: rgba(3,12,8,.85); padding: 12px; }
+#app[data-large-text="true"] .instrument-label,
+#app[data-large-text="true"] .meter > div:first-child,
+#app[data-large-text="true"] .radar-header,
+#app[data-large-text="true"] .target-info,
+#app[data-large-text="true"] .system-readouts { font-size: 10px; letter-spacing: 0; }
+#app[data-large-text="true"] .flight-hint,
+#app[data-large-text="true"] .bearing-advice { font-size: 12px; line-height: 1.6; }
+#app[data-motion="reduced"] *,
+#app[data-motion="reduced"] *::before,
+#app[data-motion="reduced"] *::after { animation: none !important; transition: none !important; }
 #app[data-photo="true"] .hud,
 #app[data-photo="true"] .topbar,
 #app[data-photo="true"] .screen-overlay,

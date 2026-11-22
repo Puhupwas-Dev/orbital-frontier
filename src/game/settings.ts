@@ -4,6 +4,9 @@ export interface FlightSettings {
   volume: number;
   steering: number;
   invertSteering: boolean;
+  motion: 'system' | 'reduced' | 'full';
+  contrast: boolean;
+  largeText: boolean;
 }
 
 const KEY = 'orbital-frontier:cockpit';
@@ -17,9 +20,12 @@ export function readFlightSettings(storage?: Pick<Storage, 'getItem'>): FlightSe
       volume: typeof saved?.volume === 'number' && Number.isFinite(saved.volume) ? Math.max(0, Math.min(1, saved.volume)) : 0.7,
       steering: typeof saved?.steering === 'number' && Number.isFinite(saved.steering) ? Math.max(0.5, Math.min(1, saved.steering)) : 1,
       invertSteering: saved?.invertSteering === true,
+      motion: saved?.motion === 'reduced' || saved?.motion === 'full' ? saved.motion : 'system',
+      contrast: saved?.contrast === true,
+      largeText: saved?.largeText === true,
     };
   } catch {
-    return { camera: 'chase', volume: 0.7, steering: 1, invertSteering: false };
+    return { camera: 'chase', volume: 0.7, steering: 1, invertSteering: false, motion: 'system', contrast: false, largeText: false };
   }
 }
 

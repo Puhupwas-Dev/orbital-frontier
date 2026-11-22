@@ -21,3 +21,11 @@ it('bounds steering response and requires an explicit boolean to invert', () => 
   expect(setting.invertSteering).toBe(false);
   expect(readFlightSettings({ getItem: () => '{"invertSteering":true}' }).invertSteering).toBe(true);
 });
+
+it('restores accessible display choices with safe defaults', () => {
+  const setting = readFlightSettings({ getItem: () => '{"motion":"reduced","contrast":true,"largeText":true}' });
+  expect(setting.motion).toBe('reduced');
+  expect(setting.contrast).toBe(true);
+  expect(setting.largeText).toBe(true);
+  expect(readFlightSettings({ getItem: () => '{"motion":"invalid"}' }).motion).toBe('system');
+});

@@ -4,7 +4,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { createCore, createPlanet, createRockGeometry, createShip, createStation, glowTexture, PALETTE } from './assets';
 import { createFlight, seededRandom, speed, type FlightState, type Vec2 } from '../game/model';
-import type { CameraMode } from '../game/settings';
+import type { CameraMode, FlightSettings } from '../game/settings';
 import { createSupply } from './supplies';
 import type { PhotoCamera } from '../ui/photo';
 
@@ -169,6 +169,10 @@ export class OrbitalWorld {
     this.photoCamera = camera;
   }
 
+  setMotion(mode: FlightSettings['motion']): void {
+    this.reducedMotion = mode === 'reduced' || (mode === 'system' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
   capturePhoto(): string {
     if (this.quality === 'high') this.composer.render(); else this.renderer.render(this.scene, this.camera);
     return this.renderer.domElement.toDataURL('image/png');
@@ -197,10 +201,10 @@ export class OrbitalWorld {
       this.ship.exhaust.scale.z = 0.4;
     } else if (state) {
       this.ship.group.scale.setScalar(0.65);
-      this.ship.group.position.set(state.position.x, Math.sin(this.time * 2) * 0.13, state.position.z);
+      this.ship.group.position.set(state.position.x, this.reducedMotion ? 0 : Math.sin(this.time * 2) * 0.13, state.position.z);
       this.ship.group.rotation.y = -state.heading;
-      this.ship.group.rotation.z = THREE.MathUtils.damp(this.ship.group.rotation.z, -steer * 0.27, 4, dt);
-      this.ship.group.rotation.x = THREE.MathUtils.damp(this.ship.group.rotation.x, state.boosting ? -0.07 : 0, 5, dt);
+      this.ship.group.rotation.z = THREE.MathUtils.damp(this.ship.group.rotation.z, this.reducedMotion ? 0 : -steer * 0.27, 4, dt);
+      this.ship.group.rotation.x = THREE.MathUtils.damp(this.ship.group.rotation.x, !this.reducedMotion && state.boosting ? -0.07 : 0, 5, dt);
       this.ship.exhaust.scale.z = flying ? 0.3 + speed(state) / 90 + (state.boosting ? 1.2 : 0) : 0.2;
       this.targetCamera.set(state.position.x - Math.sin(state.heading) * 67, 38, state.position.z + Math.cos(state.heading) * 67);
       this.targetLook.set(state.position.x + Math.sin(state.heading) * 27, 0, state.position.z - Math.cos(state.heading) * 27);
@@ -214,7 +218,7 @@ export class OrbitalWorld {
       this.coreGroups.forEach((group, index) => {
         group.visible = !state.cores[index].collected;
         group.children[0].rotation.y += flying ? dt * 0.8 : 0;
-        group.position.y = 2.5 + Math.sin(this.time * 1.5 + index) * 0.5;
+        group.position.y = this.reducedMotion ? 2.5 : 2.5 + Math.sin(this.time * 1.5 + index) * 0.5;
       });
       this.supplyGroups.forEach((group, index) => {
         group.visible = !state.supplies[index].collected;
@@ -240,7 +244,7 @@ export class OrbitalWorld {
       this.camera.position.y += (Math.random() - 0.5) * this.shake;
     }
     this.camera.lookAt(this.cameraLook);
-    this.camera.fov = THREE.MathUtils.damp(this.camera.fov, state?.boosting && flying ? 57 : 48, 3, dt);
+    this.camera.fov = THREE.MathUtils.damp(this.camera.fov, !this.reducedMotion && state?.boosting && flying ? 57 : 48, 3, dt);
     this.camera.updateProjectionMatrix();
     this.updateParticles(flying ? dt : 0);
     if (this.quality === 'high') this.composer.render(); else this.renderer.render(this.scene, this.camera);

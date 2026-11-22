@@ -18,6 +18,7 @@ import { clearCheckpoint, readCheckpoint, saveCheckpoint } from './game/checkpoi
 import { installTacticalMap, mapCoordinates, renderTacticalMap } from './ui/tactical-map';
 import { TutorialGuide } from './game/tutorial';
 import { PhotoStudio } from './ui/photo';
+import { installAccessibility } from './ui/accessibility';
 
 renderInterface(element('app'));
 installRecords();
@@ -52,6 +53,7 @@ installTacticalMap(id => {
   }
 });
 let world: OrbitalWorld | undefined;
+const applyAccessibility = installAccessibility(flightSettings, mode => world?.setMotion(mode));
 let flight: FlightState | null = null;
 let restoredFlight: FlightState | null = null;
 let checkpointTimer = 0;
@@ -62,6 +64,7 @@ let accumulator = 0;
 let hudTimer = 0;
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 let modalPaused = false;
+let dialogTrigger: HTMLElement | null = null;
 const fixedStep = 1 / 60;
 const photo = new PhotoStudio({ flight: () => flight, pause, resume, camera: camera => world?.setPhoto(camera), capture: () => world?.capturePhoto(), toast: showToast });
 const controls = new FlightControls(key => {
@@ -252,7 +255,7 @@ function updateHUD(): void {
   element<HTMLButtonElement>('shield-button').disabled = flight.phase !== 'flying' || flight.shieldCooldown > 0 || flight.fuel < 25;
   element('flight-state-label').textContent = flight.phase === 'paused' ? 'FLIGHT PAUSED' : controls.gamepad.label.toUpperCase();
   const hazard = assessHazards(flight);
-  element('hazard-warning').textContent = hazard.message;
+  if (element('hazard-warning').textContent !== hazard.message) element('hazard-warning').textContent = hazard.message;
   element('hazard-warning').dataset.severity = hazard.severity;
   element('mission-clock').textContent = flight.mission.practice ? 'OPEN' : formatTime(flight.mission.duration - flight.elapsed);
   element('mission-clock').classList.toggle('danger', !flight.mission.practice && flight.mission.duration - flight.elapsed < 30);
@@ -389,6 +392,7 @@ function updateQualityUI(): void {
   for (const quality of ['low', 'high']) element(`quality-${quality}`).setAttribute('aria-pressed', String(preferences.quality === quality));
 }
 function openDialog(id: string): void {
+  dialogTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   modalPaused = flight?.phase === 'flying';
   if (modalPaused) pause();
   element<HTMLDialogElement>(id).showModal();
@@ -414,7 +418,11 @@ element('export-journal').addEventListener('click', exportJournal);
 element('settings-button').addEventListener('click', () => openDialog('settings-dialog'));
 document.querySelectorAll<HTMLButtonElement>('[data-close-dialog]').forEach(button => button.addEventListener('click', () => button.closest('dialog')?.close()));
 document.querySelectorAll<HTMLDialogElement>('dialog').forEach(dialog => {
-  dialog.addEventListener('close', () => { if (modalPaused) { modalPaused = false; resume(); } });
+  dialog.addEventListener('close', () => {
+    if (modalPaused) { modalPaused = false; resume(); }
+    dialogTrigger?.focus({ preventScroll: true });
+    dialogTrigger = null;
+  });
   dialog.addEventListener('click', event => {
     if (event.target !== dialog) return;
     const rect = dialog.getBoundingClientRect();
@@ -435,6 +443,7 @@ element('app').dataset.scene = 'menu';
 try {
   world = new OrbitalWorld(element('universe'), preferences.quality);
   world.setCamera(flightSettings.camera);
+  applyAccessibility();
   element('camera-button').textContent = `Camera · ${flightSettings.camera} [C]`;
   world.renderer.domElement.addEventListener('webglcontextlost', event => {
     event.preventDefault();
