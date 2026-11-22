@@ -176,6 +176,7 @@ function showResult(): void {
 function updateHUD(): void {
   if (!flight || !world) return;
   element('core-count').textContent = String(flight.collected);
+  element('flight-state-label').textContent = flight.phase === 'paused' ? 'FLIGHT PAUSED' : controls.gamepad.label.toUpperCase();
   const hazard = assessHazards(flight);
   element('hazard-warning').textContent = hazard.message;
   element('hazard-warning').dataset.severity = hazard.severity;

@@ -1,4 +1,5 @@
 import type { FlightInput } from './model';
+import { GamepadReader } from './gamepad';
 
 const GAME_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'ShiftLeft', 'ShiftRight', 'KeyE']);
 
@@ -6,6 +7,7 @@ export class FlightControls {
   private keys = new Set<string>();
   private touches = new Map<number, string>();
   active = false;
+  readonly gamepad = new GamepadReader();
 
   constructor(private onShortcut: (key: string) => void) {
     window.addEventListener('keydown', this.onKeyDown);
@@ -48,12 +50,15 @@ export class FlightControls {
   }
 
   sample(): FlightInput {
+    const controller = this.gamepad.sample(navigator.getGamepads?.() ?? [], this.onShortcut);
     const held = (...names: string[]) => names.some(name => this.keys.has(name) || [...this.touches.values()].includes(name));
     if (!this.active) return { thrust: 0, steer: 0, brake: false, boost: false, dock: false };
     return {
-      thrust: Number(held('KeyW', 'ArrowUp', 'thrust')) - Number(held('KeyS', 'ArrowDown', 'reverse')),
-      steer: Number(held('KeyD', 'ArrowRight', 'right')) - Number(held('KeyA', 'ArrowLeft', 'left')),
-      boost: held('ShiftLeft', 'ShiftRight', 'boost'), brake: held('Space', 'brake'), dock: held('KeyE', 'dock'),
+      thrust: Number(held('KeyW', 'ArrowUp', 'thrust')) - Number(held('KeyS', 'ArrowDown', 'reverse')) || controller.thrust,
+      steer: Number(held('KeyD', 'ArrowRight', 'right')) - Number(held('KeyA', 'ArrowLeft', 'left')) || controller.steer,
+      boost: held('ShiftLeft', 'ShiftRight', 'boost') || controller.boost,
+      brake: held('Space', 'brake') || controller.brake,
+      dock: held('KeyE', 'dock') || controller.dock,
     };
   }
 }

@@ -41,6 +41,8 @@ Asteroid impacts reduce hull integrity. Boost consumes a reserve that recharges 
 
 Phones and tablets have on-screen flight buttons and a Dock button. Opening the field guide or settings during flight pauses the mission; closing it resumes only if that dialog caused the pause. Switching away from the browser also pauses the expedition.
 
+Standard controllers are supported: left stick steers, right/left triggers thrust forward/reverse, right shoulder boosts, B brakes, A docks, X cycles signals, Y changes camera, and Start pauses. Press a controller button to activate browser detection. Nonstandard mappings are ignored to avoid unexpected controls.
+
 ## Build and verify
 
 ```sh
