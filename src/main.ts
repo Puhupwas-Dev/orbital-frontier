@@ -7,8 +7,10 @@ import { OrbitalWorld } from './scene/world';
 import { element, icon, renderInterface } from './ui/interface';
 import { drawRadar } from './ui/radar';
 import { bearingTo, steeringAdvice, Targeting } from './game/navigation';
+import { assessHazards } from './game/hazards';
 
 renderInterface(element('app'));
+element('hud').insertAdjacentHTML('beforeend', '<div id="hazard-warning" class="hazard-warning" role="status"></div>');
 const preferences = readPreferences();
 const audio = new FlightAudio();
 const targeting = new Targeting();
@@ -159,6 +161,9 @@ function showResult(): void {
 function updateHUD(): void {
   if (!flight || !world) return;
   element('core-count').textContent = String(flight.collected);
+  const hazard = assessHazards(flight);
+  element('hazard-warning').textContent = hazard.message;
+  element('hazard-warning').dataset.severity = hazard.severity;
   element('mission-clock').textContent = formatTime(flight.mission.duration - flight.elapsed);
   element('mission-clock').classList.toggle('danger', flight.mission.duration - flight.elapsed < 30);
   element('ship-speed').textContent = Math.round(speed(flight)).toString().padStart(3, '0');
