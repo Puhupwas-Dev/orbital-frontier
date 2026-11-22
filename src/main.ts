@@ -13,6 +13,7 @@ import { nextCameraMode, readFlightSettings, saveFlightSettings } from './game/s
 renderInterface(element('app'));
 element('hud').insertAdjacentHTML('beforeend', '<div id="hazard-warning" class="hazard-warning" role="status"></div>');
 element('hud').insertAdjacentHTML('beforeend', '<div id="flight-tools" class="flight-tools"><button id="camera-button">Camera · chase <kbd>C</kbd></button></div>');
+document.querySelector('.ship-instruments')!.insertAdjacentHTML('beforeend', '<div class="system-readouts"><span>ENGINE HEAT</span><strong id="heat-value">0%</strong></div>');
 const preferences = readPreferences();
 const flightSettings = readFlightSettings();
 const audio = new FlightAudio();
@@ -203,6 +204,8 @@ function updateHUD(): void {
   element('ship-speed').textContent = Math.round(speed(flight)).toString().padStart(3, '0');
   element('hull-value').textContent = `${Math.round(flight.hull)}%`;
   element('fuel-value').textContent = `${Math.round(flight.fuel)}%`;
+  element('heat-value').textContent = flight.overheated ? 'COOLING' : `${Math.round(flight.heat)}%`;
+  element('heat-value').classList.toggle('danger', flight.overheated);
   element('hull-meter').style.width = `${flight.hull}%`;
   element('fuel-meter').style.width = `${flight.fuel}%`;
   element('hull-meter').classList.toggle('danger-meter', flight.hull < 35);

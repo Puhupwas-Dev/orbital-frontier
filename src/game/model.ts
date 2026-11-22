@@ -31,6 +31,8 @@ export interface FlightState {
   score: number;
   failure: string;
   boosting: boolean;
+  heat: number;
+  overheated: boolean;
 }
 export type FlightEvent = { type: 'collect'; id: number } | { type: 'impact'; damage: number } | { type: 'complete' | 'failed' };
 
@@ -88,6 +90,7 @@ export function createFlight(missionId: MissionId): FlightState {
   return {
     mission, phase: 'flying', position: { x: 0, z: -15 }, velocity: { x: 0, z: 0 }, heading: 0,
     hull: 100, fuel: 100, elapsed: 0, immunity: 0, cores, asteroids, collected: 0, score: 0, failure: '', boosting: false,
+    heat: 0, overheated: false,
   };
 }
 
@@ -121,14 +124,18 @@ export function stepFlight(state: FlightState, input: FlightInput, delta: number
   const thrust = clamp(input.thrust, -1, 1);
   const steer = clamp(input.steer, -1, 1);
   state.heading += steer * 1.65 * dt;
-  state.boosting = input.boost && thrust > 0 && state.fuel > 0;
+  if (state.overheated && state.heat <= 25) state.overheated = false;
+  state.boosting = input.boost && thrust > 0 && state.fuel > 0 && !state.overheated;
   let boostedTime = 0;
   if (state.boosting) {
-    boostedTime = Math.min(dt, state.fuel / 28);
-    state.fuel = Math.max(0, state.fuel - 28 * dt);
+    boostedTime = Math.min(dt, state.fuel / 28, Math.max(0, 100 - state.heat) / 32);
+    state.fuel = Math.max(0, state.fuel - 28 * boostedTime);
+    state.heat = Math.min(100, state.heat + 32 * boostedTime);
+    if (state.heat >= 100 - 0.00001) state.overheated = true;
   } else if (!input.boost) {
     state.fuel = Math.min(100, state.fuel + 13 * dt);
   }
+  if (!state.boosting) state.heat = Math.max(0, state.heat - 22 * dt);
   const acceleration = 32 * thrust * dt + 49 * thrust * boostedTime;
   state.velocity.x += Math.sin(state.heading) * acceleration;
   state.velocity.z -= Math.cos(state.heading) * acceleration;

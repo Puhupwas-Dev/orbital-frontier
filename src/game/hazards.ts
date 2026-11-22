@@ -21,5 +21,6 @@ export function assessHazards(state: FlightState): HazardWarning {
     if (collision) return { severity: 'danger', message: 'Collision course · brake or change heading' };
   }
   if (state.hull < 35) return { severity: 'caution', message: 'Hull critical · approach signals carefully' };
+  if (state.overheated) return { severity: 'caution', message: 'Boost cooling · available below 25% heat' };
   return { severity: 'clear', message: 'Flight path clear' };
 }
