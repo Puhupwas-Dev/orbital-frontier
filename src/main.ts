@@ -9,11 +9,13 @@ import { drawRadar } from './ui/radar';
 import { bearingTo, steeringAdvice, Targeting } from './game/navigation';
 import { assessHazards } from './game/hazards';
 import { nextCameraMode, readFlightSettings, saveFlightSettings } from './game/settings';
+import { activateShield, shieldStatus } from './game/shield';
 
 renderInterface(element('app'));
 element('hud').insertAdjacentHTML('beforeend', '<div id="hazard-warning" class="hazard-warning" role="status"></div>');
 element('hud').insertAdjacentHTML('beforeend', '<div id="flight-tools" class="flight-tools"><button id="camera-button">Camera · chase <kbd>C</kbd></button></div>');
 document.querySelector('.ship-instruments')!.insertAdjacentHTML('beforeend', '<div class="system-readouts"><span>ENGINE HEAT</span><strong id="heat-value">0%</strong></div>');
+element('flight-tools').insertAdjacentHTML('beforeend', '<button id="shield-button">Shield ready [F]</button>');
 const preferences = readPreferences();
 const flightSettings = readFlightSettings();
 const audio = new FlightAudio();
@@ -43,6 +45,7 @@ const controls = new FlightControls(key => {
   if (key === 'KeyM') toggleAudio();
   if (key === 'KeyQ') cycleTarget();
   if (key === 'KeyC') changeCamera();
+  if (key === 'KeyF') pulseShield();
   if (key === 'Escape' && flight) {
     if (flight.phase === 'flying') pause(); else if (flight.phase === 'paused') resume();
   }
@@ -195,6 +198,8 @@ function showResult(): void {
 function updateHUD(): void {
   if (!flight || !world) return;
   element('core-count').textContent = String(flight.collected);
+  element('shield-button').textContent = shieldStatus(flight);
+  element<HTMLButtonElement>('shield-button').disabled = flight.phase !== 'flying' || flight.shieldCooldown > 0 || flight.fuel < 25;
   element('flight-state-label').textContent = flight.phase === 'paused' ? 'FLIGHT PAUSED' : controls.gamepad.label.toUpperCase();
   const hazard = assessHazards(flight);
   element('hazard-warning').textContent = hazard.message;
@@ -280,6 +285,13 @@ function changeCamera(): void {
   saveFlightSettings(flightSettings);
 }
 element('camera-button').addEventListener('click', changeCamera);
+function pulseShield(): void {
+  if (flight && activateShield(flight)) {
+    showToast('Shield pulse active · impacts absorbed for 2.5 seconds.');
+    updateHUD();
+  }
+}
+element('shield-button').addEventListener('click', pulseShield);
 element('pause-button').addEventListener('click', pause);
 element('resume-button').addEventListener('click', resume);
 element('pause-restart').addEventListener('click', launch);

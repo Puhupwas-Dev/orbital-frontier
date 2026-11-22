@@ -33,6 +33,8 @@ export interface FlightState {
   boosting: boolean;
   heat: number;
   overheated: boolean;
+  shieldTime: number;
+  shieldCooldown: number;
 }
 export type FlightEvent = { type: 'collect'; id: number } | { type: 'impact'; damage: number } | { type: 'complete' | 'failed' };
 
@@ -91,6 +93,7 @@ export function createFlight(missionId: MissionId): FlightState {
     mission, phase: 'flying', position: { x: 0, z: -15 }, velocity: { x: 0, z: 0 }, heading: 0,
     hull: 100, fuel: 100, elapsed: 0, immunity: 0, cores, asteroids, collected: 0, score: 0, failure: '', boosting: false,
     heat: 0, overheated: false,
+    shieldTime: 0, shieldCooldown: 0,
   };
 }
 
@@ -116,6 +119,8 @@ export function stepFlight(state: FlightState, input: FlightInput, delta: number
   const events: FlightEvent[] = [];
   state.elapsed = Math.min(state.mission.duration, state.elapsed + dt);
   state.immunity = Math.max(0, state.immunity - dt);
+  state.shieldTime = Math.max(0, state.shieldTime - dt);
+  state.shieldCooldown = Math.max(0, state.shieldCooldown - dt);
   if (state.elapsed >= state.mission.duration) {
     state.phase = 'failed';
     state.failure = 'The extraction window closed. Your survey cores are still out there.';
@@ -164,7 +169,7 @@ export function stepFlight(state: FlightState, input: FlightInput, delta: number
     const collision = state.asteroids.find(a => closestApproach(previous, state.position, a) < a.radius + 2.7);
     const outOfBounds = distance(state.position) > WORLD_RADIUS;
     if (collision || outOfBounds) {
-      const damage = outOfBounds ? 9 : clamp(Math.round(speed(state) * 0.34), 9, 32);
+      const damage = state.shieldTime > 0 ? 0 : outOfBounds ? 9 : clamp(Math.round(speed(state) * 0.34), 9, 32);
       state.hull = Math.max(0, state.hull - damage);
       state.immunity = 1.25;
       if (collision) {

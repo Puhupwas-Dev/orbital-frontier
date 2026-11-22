@@ -26,6 +26,7 @@ export class OrbitalWorld {
   private cameraLook = new THREE.Vector3();
   private menu = true;
   private cameraMode: CameraMode = 'chase';
+  private shieldBubble = new THREE.Mesh(new THREE.SphereGeometry(9, 24, 16), new THREE.MeshBasicMaterial({ color: 0xadf5d7, transparent: true, opacity: 0.16, wireframe: true, depthWrite: false }));
   private quality: 'high' | 'low';
   private shake = 0;
   private time = 0;
@@ -53,6 +54,8 @@ export class OrbitalWorld {
 
     this.texture = glowTexture();
     this.ship = createShip(this.texture);
+    this.ship.group.add(this.shieldBubble);
+    this.shieldBubble.visible = false;
     this.ship.group.scale.setScalar(0.65);
     this.scene.add(this.ship.group);
     this.planet = createPlanet();
@@ -166,6 +169,8 @@ export class OrbitalWorld {
   render(state: FlightState | null, dt: number, steer: number): void {
     this.time += dt;
     const flying = !!state && state.phase === 'flying';
+    this.shieldBubble.visible = !this.menu && !!state && state.shieldTime > 0;
+    this.shieldBubble.rotation.y += flying ? dt : 0;
     if (this.menu) {
       const drift = this.reducedMotion ? 0 : Math.sin(this.time * 0.15);
       this.ship.group.position.set(36, 4 + drift, -20);
