@@ -8,10 +8,13 @@ import { element, icon, renderInterface } from './ui/interface';
 import { drawRadar } from './ui/radar';
 import { bearingTo, steeringAdvice, Targeting } from './game/navigation';
 import { assessHazards } from './game/hazards';
+import { nextCameraMode, readFlightSettings, saveFlightSettings } from './game/settings';
 
 renderInterface(element('app'));
 element('hud').insertAdjacentHTML('beforeend', '<div id="hazard-warning" class="hazard-warning" role="status"></div>');
+element('hud').insertAdjacentHTML('beforeend', '<div id="flight-tools" class="flight-tools"><button id="camera-button">Camera · chase <kbd>C</kbd></button></div>');
 const preferences = readPreferences();
+const flightSettings = readFlightSettings();
 const audio = new FlightAudio();
 const targeting = new Targeting();
 let world: OrbitalWorld | undefined;
@@ -27,6 +30,7 @@ const controls = new FlightControls(key => {
   if (document.querySelector('dialog[open]')) return;
   if (key === 'KeyM') toggleAudio();
   if (key === 'KeyQ') cycleTarget();
+  if (key === 'KeyC') changeCamera();
   if (key === 'Escape' && flight) {
     if (flight.phase === 'flying') pause(); else if (flight.phase === 'paused') resume();
   }
@@ -236,6 +240,13 @@ function cycleTarget(): void {
   updateHUD();
 }
 element('cycle-target').addEventListener('click', cycleTarget);
+function changeCamera(): void {
+  flightSettings.camera = nextCameraMode(flightSettings.camera);
+  world?.setCamera(flightSettings.camera);
+  element('camera-button').textContent = `Camera · ${flightSettings.camera} [C]`;
+  saveFlightSettings(flightSettings);
+}
+element('camera-button').addEventListener('click', changeCamera);
 element('pause-button').addEventListener('click', pause);
 element('resume-button').addEventListener('click', resume);
 element('pause-restart').addEventListener('click', launch);
@@ -291,6 +302,8 @@ selectMission('survey');
 element('app').dataset.scene = 'menu';
 try {
   world = new OrbitalWorld(element('universe'), preferences.quality);
+  world.setCamera(flightSettings.camera);
+  element('camera-button').textContent = `Camera · ${flightSettings.camera} [C]`;
   world.renderer.domElement.addEventListener('webglcontextlost', event => {
     event.preventDefault();
     pause();

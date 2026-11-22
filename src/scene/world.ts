@@ -4,6 +4,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { createCore, createPlanet, createRockGeometry, createShip, createStation, glowTexture, PALETTE } from './assets';
 import { createFlight, seededRandom, speed, type FlightState, type Vec2 } from '../game/model';
+import type { CameraMode } from '../game/settings';
 
 interface Particle { velocity: THREE.Vector3; life: number }
 
@@ -24,6 +25,7 @@ export class OrbitalWorld {
   private targetLook = new THREE.Vector3();
   private cameraLook = new THREE.Vector3();
   private menu = true;
+  private cameraMode: CameraMode = 'chase';
   private quality: 'high' | 'low';
   private shake = 0;
   private time = 0;
@@ -149,6 +151,10 @@ export class OrbitalWorld {
     this.resize();
   }
 
+  setCamera(mode: CameraMode): void {
+    this.cameraMode = mode;
+  }
+
   private resize = (): void => {
     const width = this.container.clientWidth, height = this.container.clientHeight;
     this.camera.aspect = width / Math.max(1, height);
@@ -177,6 +183,13 @@ export class OrbitalWorld {
       this.ship.exhaust.scale.z = flying ? 0.3 + speed(state) / 90 + (state.boosting ? 1.2 : 0) : 0.2;
       this.targetCamera.set(state.position.x - Math.sin(state.heading) * 67, 38, state.position.z + Math.cos(state.heading) * 67);
       this.targetLook.set(state.position.x + Math.sin(state.heading) * 27, 0, state.position.z - Math.cos(state.heading) * 27);
+      if (this.cameraMode === 'overhead') {
+        this.targetCamera.set(state.position.x, 210, state.position.z + 1);
+        this.targetLook.set(state.position.x, 0, state.position.z);
+      } else if (this.cameraMode === 'close') {
+        this.targetCamera.set(state.position.x - Math.sin(state.heading) * 24, 13, state.position.z + Math.cos(state.heading) * 24);
+        this.targetLook.set(state.position.x + Math.sin(state.heading) * 35, 0, state.position.z - Math.cos(state.heading) * 35);
+      }
       this.coreGroups.forEach((group, index) => {
         group.visible = !state.cores[index].collected;
         group.children[0].rotation.y += flying ? dt * 0.8 : 0;
