@@ -37,6 +37,7 @@ Asteroid impacts reduce hull integrity. Boost consumes a reserve that recharges 
 - **E:** dock when extraction is ready.
 - **Escape:** pause / resume.
 - **M:** mute / unmute.
+- **Q / Next signal:** cycle unrecovered cores. The scanner gives the shortest turn toward the selected signal and switches to the station after recovery.
 
 Phones and tablets have on-screen flight buttons and a Dock button. Opening the field guide or settings during flight pauses the mission; closing it resumes only if that dialog caused the pause. Switching away from the browser also pauses the expedition.
 

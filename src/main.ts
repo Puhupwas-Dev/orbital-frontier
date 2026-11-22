@@ -6,10 +6,12 @@ import { readPreferences, savePreferences } from './game/storage';
 import { OrbitalWorld } from './scene/world';
 import { element, icon, renderInterface } from './ui/interface';
 import { drawRadar } from './ui/radar';
+import { bearingTo, steeringAdvice, Targeting } from './game/navigation';
 
 renderInterface(element('app'));
 const preferences = readPreferences();
 const audio = new FlightAudio();
+const targeting = new Targeting();
 let world: OrbitalWorld | undefined;
 let flight: FlightState | null = null;
 let missionId: MissionId = 'survey';
@@ -22,6 +24,7 @@ const fixedStep = 1 / 60;
 const controls = new FlightControls(key => {
   if (document.querySelector('dialog[open]')) return;
   if (key === 'KeyM') toggleAudio();
+  if (key === 'KeyQ') cycleTarget();
   if (key === 'Escape' && flight) {
     if (flight.phase === 'flying') pause(); else if (flight.phase === 'paused') resume();
   }
@@ -72,6 +75,7 @@ function launch(): void {
   controls.clear();
   controls.active = true;
   flight = createFlight(missionId);
+  targeting.reset();
   world.load(flight);
   world.setMenu(false);
   element('home').hidden = true;
@@ -172,8 +176,10 @@ function updateHUD(): void {
   const docking = canDock(flight);
   element('dock-button').hidden = !docking || flight.phase !== 'flying';
   element('flight-hint').textContent = allCollected ? docking ? 'Extraction ready. Press E or tap Dock.' : distance(flight.position) < 23 ? 'Hold Space to brake below 12 m/s.' : 'Follow the amber signal back to the station.' : 'Fly through the glowing cores to recover them.';
-  const target = allCollected ? { x: 0, z: 0 } : flight.cores.filter(c => !c.collected).reduce((nearest, core) => distance(core, flight!.position) < distance(nearest, flight!.position) ? core : nearest);
-  element('target-label').textContent = allCollected ? 'EXTRACTION STATION' : 'NEAREST CORE';
+  const target = targeting.target(flight);
+  element('target-label').textContent = target.label.toUpperCase();
+  element('target-bearing').textContent = steeringAdvice(bearingTo(flight.position, flight.heading, target));
+  element<HTMLButtonElement>('cycle-target').disabled = allCollected;
   element('target-distance').textContent = `${Math.round(distance(target, flight.position))} m`;
   const projected = world.project(target);
   const marker = element('target-marker');
@@ -218,6 +224,13 @@ function animate(now: number): void {
 }
 
 element('launch-button').addEventListener('click', launch);
+function cycleTarget(): void {
+  if (!flight || flight.phase !== 'flying') return;
+  const target = targeting.cycle(flight);
+  showToast(`Tracking ${target.label.toLowerCase()}.`);
+  updateHUD();
+}
+element('cycle-target').addEventListener('click', cycleTarget);
 element('pause-button').addEventListener('click', pause);
 element('resume-button').addEventListener('click', resume);
 element('pause-restart').addEventListener('click', launch);
