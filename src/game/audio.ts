@@ -42,9 +42,9 @@ export class FlightAudio {
     this.engineOscillator.frequency.setTargetAtTime(42 + speed * (boost ? 1.25 : 0.7), this.context.currentTime, 0.1);
   }
 
-  play(kind: 'collect' | 'impact' | 'complete' | 'failed'): void {
+  play(kind: 'collect' | 'supply' | 'impact' | 'complete' | 'failed'): void {
     if (!this.context || !this.master) return;
-    const notes = kind === 'collect' ? [440, 660, 880] : kind === 'complete' ? [330, 440, 554, 660, 880] : kind === 'impact' ? [95, 52] : [220, 164, 110];
+    const notes = kind === 'collect' || kind === 'supply' ? [440, 660, 880] : kind === 'complete' ? [330, 440, 554, 660, 880] : kind === 'impact' ? [95, 52] : [220, 164, 110];
     notes.forEach((frequency, i) => {
       const start = this.context!.currentTime + i * 0.09;
       const oscillator = this.context!.createOscillator();

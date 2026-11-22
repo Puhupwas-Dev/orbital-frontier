@@ -1,3 +1,5 @@
+import { generateSupplies, recoverSupplies, type Supply } from './supplies';
+
 export type MissionId = 'survey' | 'deep' | 'rush';
 export type Phase = 'flying' | 'paused' | 'complete' | 'failed';
 export interface Vec2 { x: number; z: number }
@@ -35,8 +37,9 @@ export interface FlightState {
   overheated: boolean;
   shieldTime: number;
   shieldCooldown: number;
+  supplies: Supply[];
 }
-export type FlightEvent = { type: 'collect'; id: number } | { type: 'impact'; damage: number } | { type: 'complete' | 'failed' };
+export type FlightEvent = { type: 'collect'; id: number } | { type: 'supply'; kind: Supply['kind']; id: number } | { type: 'impact'; damage: number } | { type: 'complete' | 'failed' };
 
 export const MISSIONS: readonly Mission[] = [
   { id: 'survey', name: 'First light', subtitle: 'Survey expedition', description: 'Find six lost survey cores. A quiet sector, with room to learn.', cores: 6, duration: 300, asteroids: 85, spread: 260, seed: 81427 },
@@ -94,6 +97,7 @@ export function createFlight(missionId: MissionId): FlightState {
     hull: 100, fuel: 100, elapsed: 0, immunity: 0, cores, asteroids, collected: 0, score: 0, failure: '', boosting: false,
     heat: 0, overheated: false,
     shieldTime: 0, shieldCooldown: 0,
+    supplies: generateSupplies(cores, asteroids),
   };
 }
 
@@ -198,6 +202,9 @@ export function stepFlight(state: FlightState, input: FlightInput, delta: number
     state.phase = 'complete';
     state.score = calculateScore(state);
     events.push({ type: 'complete' });
+  }
+  if (state.phase === 'flying') {
+    for (const supply of recoverSupplies(state, previous)) events.push({ type: 'supply', kind: supply.kind, id: supply.id });
   }
   return events;
 }

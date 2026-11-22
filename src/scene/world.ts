@@ -5,6 +5,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { createCore, createPlanet, createRockGeometry, createShip, createStation, glowTexture, PALETTE } from './assets';
 import { createFlight, seededRandom, speed, type FlightState, type Vec2 } from '../game/model';
 import type { CameraMode } from '../game/settings';
+import { createSupply } from './supplies';
 
 interface Particle { velocity: THREE.Vector3; life: number }
 
@@ -17,6 +18,7 @@ export class OrbitalWorld {
   private ship: ReturnType<typeof createShip>;
   private rocks = new THREE.Group();
   private coreGroups: THREE.Group[] = [];
+  private supplyGroups: THREE.Group[] = [];
   private planet: THREE.Group;
   private station: THREE.Group;
   private particles: THREE.Points;
@@ -113,6 +115,9 @@ export class OrbitalWorld {
   }
 
   load(state: FlightState): void {
+    for (const group of this.supplyGroups) { this.scene.remove(group); this.disposeObject(group); }
+    this.supplyGroups = state.supplies.map(createSupply);
+    this.supplyGroups.forEach(group => this.scene.add(group));
     for (const group of this.coreGroups) { this.scene.remove(group); this.disposeObject(group); }
     this.coreGroups = [];
     for (const child of [...this.rocks.children]) { this.rocks.remove(child); this.disposeObject(child); }
@@ -199,6 +204,10 @@ export class OrbitalWorld {
         group.visible = !state.cores[index].collected;
         group.children[0].rotation.y += flying ? dt * 0.8 : 0;
         group.position.y = 2.5 + Math.sin(this.time * 1.5 + index) * 0.5;
+      });
+      this.supplyGroups.forEach((group, index) => {
+        group.visible = !state.supplies[index].collected;
+        group.rotation.y += flying ? dt : 0;
       });
       this.station.children[1].rotation.z += flying ? dt * 0.08 : 0;
     }

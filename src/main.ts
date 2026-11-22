@@ -252,6 +252,9 @@ function animate(now: number): void {
         if (event.type === 'collect') {
           world?.burst(flight.cores[event.id]);
           showToast(flight.collected === flight.mission.cores ? 'Every core secured. Return to the extraction station.' : `Survey core secured. ${flight.collected} of ${flight.mission.cores} recovered.`);
+        } else if (event.type === 'supply') {
+          world?.burst(flight.position);
+          showToast(event.kind === 'repair' ? 'Repair kit recovered · hull restored by up to 25%.' : 'Reserve cell recovered · boost reserve restored by up to 45%.');
         } else if (event.type === 'impact') {
           world?.burst(flight.position, true);
           const flash = element('damage-flash');

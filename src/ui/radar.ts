@@ -29,6 +29,11 @@ export function drawRadar(canvas: HTMLCanvasElement, state: FlightState): void {
     context.beginPath(); context.arc(center + core.x * scale, center + core.z * scale, 2.5, 0, Math.PI * 2); context.fill();
   }
   context.strokeStyle = '#e5b878'; context.lineWidth = 1;
+  for (const supply of state.supplies) {
+    if (supply.collected) continue;
+    context.fillStyle = supply.kind === 'repair' ? '#e5b878' : '#8ebfff';
+    context.fillRect(center + supply.x * scale - 1.5, center + supply.z * scale - 1.5, 3, 3);
+  }
   context.strokeRect(center - 2.5, center - 2.5, 5, 5);
   context.translate(center + state.position.x * scale, center + state.position.z * scale);
   context.rotate(state.heading);
