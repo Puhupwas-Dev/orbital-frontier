@@ -20,9 +20,11 @@ import { TutorialGuide } from './game/tutorial';
 import { PhotoStudio } from './ui/photo';
 import { installAccessibility } from './ui/accessibility';
 import { installHangar } from './ui/hangar';
+import { installDebrief, renderDebrief } from './ui/debrief';
 
 renderInterface(element('app'));
 installRecords();
+installDebrief();
 document.querySelector('.launch-row')!.insertAdjacentHTML('afterend', '<button id="restore-flight" class="text-button" hidden>Continue saved expedition</button>');
 document.querySelector('#pause-screen .overlay-panel')!.insertAdjacentHTML('beforeend', '<button id="save-exit" class="secondary-button">Save expedition &amp; return home</button>');
 document.querySelector('.result-panel')!.insertAdjacentHTML('beforeend', '<p id="achievement-note" class="achievement-note"></p>');
@@ -219,6 +221,7 @@ function showResult(): void {
   controls.active = false;
   controls.clear();
   const complete = flight.phase === 'complete';
+  renderDebrief(flight);
   clearCheckpoint();
   recordFlight(flight);
   const unlocked = unlockAchievements(flight);

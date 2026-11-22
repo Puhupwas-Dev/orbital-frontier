@@ -1,5 +1,6 @@
 import { generateSupplies, recoverSupplies, type Supply } from './supplies';
 import { dailySeed } from './daily';
+import { scoreComponents } from './debrief';
 
 export type MissionId = 'survey' | 'deep' | 'rush' | 'practice' | 'daily';
 export type Phase = 'flying' | 'paused' | 'complete' | 'failed';
@@ -117,8 +118,7 @@ export function closestApproach(start: Vec2, end: Vec2, target: Vec2): number {
 }
 
 export function calculateScore(state: FlightState): number {
-  if (state.mission.practice) return 0;
-  return state.collected * 1000 + Math.round(state.hull * 15) + Math.floor(Math.max(0, state.mission.duration - state.elapsed)) * 10;
+  return scoreComponents(state).total;
 }
 
 export function canDock(state: FlightState): boolean {

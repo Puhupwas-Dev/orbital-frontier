@@ -1,4 +1,5 @@
 import { MISSIONS, type FlightState, type MissionId } from './model';
+import { debriefScore } from './debrief';
 
 export interface JournalEntry {
   date: string;
@@ -38,7 +39,7 @@ export function recordFlight(state: FlightState, storage?: JournalStorage, date 
   if (state.phase !== 'complete' && state.phase !== 'failed') return previous;
   const entry: JournalEntry = {
     date: date.toISOString(), mission: state.mission.id, seed: state.mission.seed,
-    completed: state.phase === 'complete', score: state.score, elapsed: Math.round(state.elapsed),
+    completed: state.phase === 'complete', score: debriefScore(state).total, elapsed: Math.round(state.elapsed),
     hull: Math.round(state.hull), cores: state.collected,
     travelled: Math.round(state.metrics.travelled), maxSpeed: Math.round(state.metrics.maxSpeed),
   };
