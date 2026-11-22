@@ -17,6 +17,7 @@ import { exportJournal, recordFlight } from './game/journal';
 import { clearCheckpoint, readCheckpoint, saveCheckpoint } from './game/checkpoint';
 import { installTacticalMap, mapCoordinates, renderTacticalMap } from './ui/tactical-map';
 import { TutorialGuide } from './game/tutorial';
+import { PhotoStudio } from './ui/photo';
 
 renderInterface(element('app'));
 installRecords();
@@ -62,8 +63,11 @@ let hudTimer = 0;
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 let modalPaused = false;
 const fixedStep = 1 / 60;
+const photo = new PhotoStudio({ flight: () => flight, pause, resume, camera: camera => world?.setPhoto(camera), capture: () => world?.capturePhoto(), toast: showToast });
 const controls = new FlightControls(key => {
   if (document.querySelector('dialog[open]')) return;
+  if (photo.active) { if (key === 'Escape' || key === 'KeyP') photo.exit(); return; }
+  if (key === 'KeyP') { photo.toggle(); return; }
   if (key === 'KeyM') toggleAudio();
   if (key === 'KeyQ') cycleTarget();
   if (key === 'KeyC') changeCamera();
@@ -186,6 +190,7 @@ function resume(): void {
 }
 
 function home(): void {
+  photo.exit();
   clearCheckpoint();
   element('restore-flight').hidden = true;
   flight = null;

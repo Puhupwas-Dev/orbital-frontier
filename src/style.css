@@ -14,6 +14,33 @@
   font: 10px var(--mono);
   margin: 10px 0;
 }
+#app[data-photo="true"] .hud,
+#app[data-photo="true"] .topbar,
+#app[data-photo="true"] .screen-overlay,
+#app[data-photo="true"] .atmosphere,
+#app[data-photo="true"] .grain { visibility: hidden; }
+.photo-controls {
+  position: absolute;
+  bottom: 25px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 15;
+  width: max-content;
+  max-width: 95%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  background: rgba(8,18,15,.9);
+  font-size: 10px;
+}
+.photo-controls strong, .photo-controls span { display: block; }
+.photo-controls span { margin-top: 7px; color: var(--muted); }
+.photo-controls label { display: grid; gap: 8px; }
+.photo-controls input { width: 90px; accent-color: var(--mint); }
+.photo-controls button { padding: 10px; border: 1px solid var(--line); color: var(--mint); }
 .tutorial-panel {
   position: absolute;
   top: 165px;

@@ -19,10 +19,10 @@ export class FlightControls {
   }
 
   private onKeyDown = (event: KeyboardEvent): void => {
-    if ((event.target as HTMLElement).matches('input, select, textarea')) return;
+    if (event.code !== 'Escape' && (event.target as HTMLElement).matches('input, select, textarea')) return;
     if (this.active && GAME_KEYS.has(event.code)) event.preventDefault();
     this.keys.add(event.code);
-    if (!event.repeat && ['Escape', 'KeyM', 'KeyQ', 'KeyC', 'KeyF', 'KeyT'].includes(event.code)) this.onShortcut(event.code);
+    if (!event.repeat && ['Escape', 'KeyM', 'KeyQ', 'KeyC', 'KeyF', 'KeyT', 'KeyP'].includes(event.code)) this.onShortcut(event.code);
   };
 
   private onKeyUp = (event: KeyboardEvent): void => { this.keys.delete(event.code); };

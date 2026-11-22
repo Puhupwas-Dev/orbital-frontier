@@ -6,6 +6,7 @@ import { createCore, createPlanet, createRockGeometry, createShip, createStation
 import { createFlight, seededRandom, speed, type FlightState, type Vec2 } from '../game/model';
 import type { CameraMode } from '../game/settings';
 import { createSupply } from './supplies';
+import type { PhotoCamera } from '../ui/photo';
 
 interface Particle { velocity: THREE.Vector3; life: number }
 
@@ -28,6 +29,7 @@ export class OrbitalWorld {
   private cameraLook = new THREE.Vector3();
   private menu = true;
   private cameraMode: CameraMode = 'chase';
+  private photoCamera: PhotoCamera | null = null;
   private shieldBubble = new THREE.Mesh(new THREE.SphereGeometry(9, 24, 16), new THREE.MeshBasicMaterial({ color: 0xadf5d7, transparent: true, opacity: 0.16, wireframe: true, depthWrite: false }));
   private quality: 'high' | 'low';
   private shake = 0;
@@ -163,6 +165,15 @@ export class OrbitalWorld {
     this.cameraMode = mode;
   }
 
+  setPhoto(camera: PhotoCamera | null): void {
+    this.photoCamera = camera;
+  }
+
+  capturePhoto(): string {
+    if (this.quality === 'high') this.composer.render(); else this.renderer.render(this.scene, this.camera);
+    return this.renderer.domElement.toDataURL('image/png');
+  }
+
   private resize = (): void => {
     const width = this.container.clientWidth, height = this.container.clientHeight;
     this.camera.aspect = width / Math.max(1, height);
@@ -209,6 +220,15 @@ export class OrbitalWorld {
         group.visible = !state.supplies[index].collected;
         group.rotation.y += flying ? dt : 0;
       });
+      if (this.photoCamera) {
+        const { yaw, elevation, distance } = this.photoCamera;
+        this.targetCamera.set(
+          state.position.x + Math.sin(yaw) * Math.cos(elevation) * distance,
+          Math.sin(elevation) * distance,
+          state.position.z + Math.cos(yaw) * Math.cos(elevation) * distance,
+        );
+        this.targetLook.set(state.position.x, 0, state.position.z);
+      }
       this.station.children[1].rotation.z += flying ? dt * 0.08 : 0;
     }
     if (this.menu && !this.reducedMotion) this.planet.children[0].rotation.y += dt * 0.007;
