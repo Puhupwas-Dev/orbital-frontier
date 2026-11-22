@@ -19,6 +19,7 @@ import { installTacticalMap, mapCoordinates, renderTacticalMap } from './ui/tact
 import { TutorialGuide } from './game/tutorial';
 import { PhotoStudio } from './ui/photo';
 import { installAccessibility } from './ui/accessibility';
+import { installHangar } from './ui/hangar';
 
 renderInterface(element('app'));
 installRecords();
@@ -54,6 +55,7 @@ installTacticalMap(id => {
 });
 let world: OrbitalWorld | undefined;
 const applyAccessibility = installAccessibility(flightSettings, mode => world?.setMotion(mode));
+const applyHangar = installHangar(flightSettings, livery => world?.setLivery(livery));
 let flight: FlightState | null = null;
 let restoredFlight: FlightState | null = null;
 let checkpointTimer = 0;
@@ -444,6 +446,7 @@ try {
   world = new OrbitalWorld(element('universe'), preferences.quality);
   world.setCamera(flightSettings.camera);
   applyAccessibility();
+  applyHangar();
   element('camera-button').textContent = `Camera · ${flightSettings.camera} [C]`;
   world.renderer.domElement.addEventListener('webglcontextlost', event => {
     event.preventDefault();

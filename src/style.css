@@ -14,6 +14,13 @@
   font: 10px var(--mono);
   margin: 10px 0;
 }
+.hangar-panel { margin: 20px 0; padding: 20px; border: 1px solid var(--line); }
+.hangar-panel legend { font: 10px var(--mono); color: var(--mint); padding: 0 8px; }
+.hangar-panel label { font-size: 12px; margin-right: 15px; }
+.hangar-panel select { background: #101a18; color: #e9eee7; border: 1px solid var(--line); padding: 9px; }
+.hangar-panel p { font-size: 10px; line-height: 1.7; color: var(--muted); }
+.livery-swatches { display: flex; gap: 8px; margin-top: 18px; }
+.livery-swatches span { width: 35px; height: 12px; border-radius: 2px; }
 .setting-row select {
   max-width: 180px;
   padding: 8px;

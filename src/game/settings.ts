@@ -1,3 +1,5 @@
+import { getLivery, type LiveryId } from './livery';
+
 export type CameraMode = 'chase' | 'overhead' | 'close';
 export interface FlightSettings {
   camera: CameraMode;
@@ -7,6 +9,7 @@ export interface FlightSettings {
   motion: 'system' | 'reduced' | 'full';
   contrast: boolean;
   largeText: boolean;
+  livery: LiveryId;
 }
 
 const KEY = 'orbital-frontier:cockpit';
@@ -23,9 +26,10 @@ export function readFlightSettings(storage?: Pick<Storage, 'getItem'>): FlightSe
       motion: saved?.motion === 'reduced' || saved?.motion === 'full' ? saved.motion : 'system',
       contrast: saved?.contrast === true,
       largeText: saved?.largeText === true,
+      livery: getLivery(saved?.livery).id,
     };
   } catch {
-    return { camera: 'chase', volume: 0.7, steering: 1, invertSteering: false, motion: 'system', contrast: false, largeText: false };
+    return { camera: 'chase', volume: 0.7, steering: 1, invertSteering: false, motion: 'system', contrast: false, largeText: false, livery: 'pathfinder' };
   }
 }
 

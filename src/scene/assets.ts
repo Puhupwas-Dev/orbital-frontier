@@ -23,6 +23,9 @@ export function createShip(texture: THREE.Texture): { group: THREE.Group; exhaus
   const dark = new THREE.MeshStandardMaterial({ color: PALETTE.dark, metalness: 0.5, roughness: 0.4 });
   const trim = new THREE.MeshStandardMaterial({ color: 0xd3dfd4, metalness: 0.6, roughness: 0.25 });
   const luminous = new THREE.MeshBasicMaterial({ color: PALETTE.mint });
+  alloy.name = 'hull';
+  trim.name = 'trim';
+  luminous.name = 'engine';
   const hull = new THREE.BufferGeometry();
   hull.setAttribute('position', new THREE.Float32BufferAttribute([
     0, 0.3, -11, -2.8, -0.3, 4.5, 2.8, -0.3, 4.5, 0, -1.7, 3, 0, 2.2, -0.5,
@@ -59,6 +62,7 @@ export function createShip(texture: THREE.Texture): { group: THREE.Group; exhaus
   }
   const canopy = new THREE.Mesh(new THREE.SphereGeometry(1.55, 12, 8), new THREE.MeshStandardMaterial({ color: 0x1e6c69, metalness: 0.8, roughness: 0.16, emissive: 0x0c2927, emissiveIntensity: 0.35 }));
   canopy.scale.set(0.76, 0.43, 2.2);
+  canopy.material.name = 'canopy';
   canopy.position.set(0, 1.65, -2.6);
   group.add(canopy);
   const antenna = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 3), trim);
@@ -69,10 +73,12 @@ export function createShip(texture: THREE.Texture): { group: THREE.Group; exhaus
   for (const x of [-5.1, 5.1, 0]) {
     const flame = new THREE.Mesh(new THREE.ConeGeometry(0.6, 5, 12, 1, true), new THREE.MeshBasicMaterial({ color: PALETTE.mint, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
     flame.rotation.x = Math.PI / 2;
+    flame.material.name = 'engine';
     flame.position.set(x, 0, 7.5);
     exhaust.add(flame);
     const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, color: PALETTE.mint, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
     sprite.position.set(x, 0, 5.2);
+    sprite.material.name = 'engine';
     sprite.scale.set(4, 4, 1);
     exhaust.add(sprite);
   }

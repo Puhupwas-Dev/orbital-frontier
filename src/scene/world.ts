@@ -7,6 +7,8 @@ import { createFlight, seededRandom, speed, type FlightState, type Vec2 } from '
 import type { CameraMode, FlightSettings } from '../game/settings';
 import { createSupply } from './supplies';
 import type { PhotoCamera } from '../ui/photo';
+import { paintShip } from './paint';
+import type { Livery } from '../game/livery';
 
 interface Particle { velocity: THREE.Vector3; life: number }
 
@@ -163,6 +165,10 @@ export class OrbitalWorld {
 
   setCamera(mode: CameraMode): void {
     this.cameraMode = mode;
+  }
+
+  setLivery(livery: Livery): void {
+    paintShip(this.ship.group, livery);
   }
 
   setPhoto(camera: PhotoCamera | null): void {
