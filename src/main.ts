@@ -10,6 +10,7 @@ import { bearingTo, steeringAdvice, Targeting } from './game/navigation';
 import { assessHazards } from './game/hazards';
 import { nextCameraMode, readFlightSettings, saveFlightSettings } from './game/settings';
 import { activateShield, shieldStatus } from './game/shield';
+import { dailyLabel, dailySeed, readDailyRecord, saveDailyRecord } from './game/daily';
 
 renderInterface(element('app'));
 element('hud').insertAdjacentHTML('beforeend', '<div id="hazard-warning" class="hazard-warning" role="status"></div>');
@@ -103,8 +104,8 @@ function selectMission(id: MissionId): void {
     button.setAttribute('aria-pressed', String(selected));
   });
   element('mission-duration').textContent = mission.practice ? 'OPEN' : formatTime(mission.duration);
-  element('mission-description').textContent = mission.description;
-  const best = preferences.scores[id];
+  element('mission-description').textContent = mission.description + (id === 'daily' ? ` ${dailyLabel()}` : '');
+  const best = id === 'daily' ? readDailyRecord(dailySeed()) : preferences.scores[id];
   element('best-score').textContent = best ? `PERSONAL BEST / ${best.toLocaleString()}` : 'YOUR NEXT FRONTIER AWAITS';
 }
 
@@ -177,9 +178,12 @@ function showResult(): void {
   controls.clear();
   const complete = flight.phase === 'complete';
   const score = complete ? flight.score : flight.collected * 1000;
-  const previousBest = preferences.scores[missionId] ?? 0;
+  const previousBest = missionId === 'daily' ? readDailyRecord(flight.mission.seed) : preferences.scores[missionId] ?? 0;
   const newBest = complete && !flight.mission.practice && score > previousBest;
-  if (newBest) { preferences.scores[missionId] = score; savePreferences(preferences); }
+  if (newBest) {
+    if (missionId === 'daily') saveDailyRecord(flight.mission.seed, score);
+    else { preferences.scores[missionId] = score; savePreferences(preferences); }
+  }
   element('result-eyebrow').textContent = complete ? 'EXPEDITION COMPLETE / MISSION DEBRIEF' : 'SIGNAL LOST / MISSION DEBRIEF';
   element('result-title').textContent = complete ? 'Welcome home.' : 'One more flight.';
   element('result-copy').textContent = complete ? 'All survey cores recovered. A little more of the unknown is known.' : flight.failure;

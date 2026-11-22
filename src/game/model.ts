@@ -1,6 +1,7 @@
 import { generateSupplies, recoverSupplies, type Supply } from './supplies';
+import { dailySeed } from './daily';
 
-export type MissionId = 'survey' | 'deep' | 'rush' | 'practice';
+export type MissionId = 'survey' | 'deep' | 'rush' | 'practice' | 'daily';
 export type Phase = 'flying' | 'paused' | 'complete' | 'failed';
 export interface Vec2 { x: number; z: number }
 export interface FlightInput { thrust: number; steer: number; boost: boolean; brake: boolean; dock: boolean }
@@ -47,6 +48,7 @@ export const MISSIONS: readonly Mission[] = [
   { id: 'deep', name: 'The outer belt', subtitle: 'Deep-field expedition', description: 'Eight cores in a denser asteroid field. Watch your hull.', cores: 8, duration: 360, asteroids: 160, spread: 330, seed: 19471 },
   { id: 'rush', name: 'Against the dark', subtitle: 'Timed expedition', description: 'Recover six cores before the four-minute extraction window closes.', cores: 6, duration: 240, asteroids: 115, spread: 300, seed: 65924 },
   { id: 'practice', name: 'Flight school', subtitle: 'Practice sector', description: 'Learn recovery and docking with three cores, no damage, and an open extraction window. Practice flights do not set scores.', cores: 3, duration: 900, asteroids: 12, spread: 140, seed: 30112, practice: true },
+  { id: 'daily', name: 'Daily frontier', subtitle: 'Daily sector', description: 'A new shared sector each UTC day. Recover seven cores in five minutes. Daily records reset with the sector.', cores: 7, duration: 300, asteroids: 130, spread: 300, seed: 0 },
 ];
 
 export const IDLE_INPUT: FlightInput = { thrust: 0, steer: 0, boost: false, brake: false, dock: false };
@@ -77,8 +79,9 @@ export function speed(state: FlightState): number {
   return Math.hypot(state.velocity.x, state.velocity.z);
 }
 
-export function createFlight(missionId: MissionId): FlightState {
-  const mission = MISSIONS.find(m => m.id === missionId) ?? MISSIONS[0];
+export function createFlight(missionId: MissionId, sectorSeed?: number): FlightState {
+  const definition = MISSIONS.find(m => m.id === missionId) ?? MISSIONS[0];
+  const mission = definition.id === 'daily' ? { ...definition, seed: sectorSeed ?? dailySeed() } : definition;
   const random = seededRandom(mission.seed);
   const cores: Core[] = Array.from({ length: mission.cores }, (_, id) => {
     const angle = id / mission.cores * Math.PI * 2;
