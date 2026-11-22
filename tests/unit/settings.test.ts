@@ -14,3 +14,10 @@ it('bounds saved volume and recovers a missing or invalid audio setting', () => 
   expect(readFlightSettings({ getItem: () => '{"volume":-1}' }).volume).toBe(0);
   expect(readFlightSettings({ getItem: () => '{"volume":"loud"}' }).volume).toBe(0.7);
 });
+
+it('bounds steering response and requires an explicit boolean to invert', () => {
+  const setting = readFlightSettings({ getItem: () => '{"steering":0.1,"invertSteering":"yes"}' });
+  expect(setting.steering).toBe(0.5);
+  expect(setting.invertSteering).toBe(false);
+  expect(readFlightSettings({ getItem: () => '{"invertSteering":true}' }).invertSteering).toBe(true);
+});

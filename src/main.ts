@@ -47,6 +47,24 @@ const controls = new FlightControls(key => {
   }
 });
 controls.bindTouch(element('touch-controls'));
+element('settings-dialog').insertAdjacentHTML('beforeend', `
+  <div class="setting-row"><label for="steering-setting">Steering response<output id="steering-output"></output></label><input id="steering-setting" type="range" min="50" max="100" step="10"></div>
+  <div class="setting-row"><label for="invert-setting">Invert steering direction</label><input id="invert-setting" type="checkbox"></div>`);
+const steeringControl = element<HTMLInputElement>('steering-setting');
+const invertControl = element<HTMLInputElement>('invert-setting');
+steeringControl.value = String(flightSettings.steering * 100);
+invertControl.checked = flightSettings.invertSteering;
+function updateSteering(): void {
+  flightSettings.steering = Number(steeringControl.value) / 100;
+  flightSettings.invertSteering = invertControl.checked;
+  controls.steeringSensitivity = flightSettings.steering;
+  controls.invertSteering = flightSettings.invertSteering;
+  element('steering-output').textContent = `${Math.round(flightSettings.steering * 100)}% · lower is more precise`;
+  saveFlightSettings(flightSettings);
+}
+steeringControl.addEventListener('input', updateSteering);
+invertControl.addEventListener('change', updateSteering);
+updateSteering();
 
 function showToast(message: string): void {
   clearTimeout(toastTimer);

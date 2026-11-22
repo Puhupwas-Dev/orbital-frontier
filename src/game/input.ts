@@ -8,6 +8,8 @@ export class FlightControls {
   private touches = new Map<number, string>();
   active = false;
   readonly gamepad = new GamepadReader();
+  steeringSensitivity = 1;
+  invertSteering = false;
 
   constructor(private onShortcut: (key: string) => void) {
     window.addEventListener('keydown', this.onKeyDown);
@@ -55,7 +57,7 @@ export class FlightControls {
     if (!this.active) return { thrust: 0, steer: 0, brake: false, boost: false, dock: false };
     return {
       thrust: Number(held('KeyW', 'ArrowUp', 'thrust')) - Number(held('KeyS', 'ArrowDown', 'reverse')) || controller.thrust,
-      steer: Number(held('KeyD', 'ArrowRight', 'right')) - Number(held('KeyA', 'ArrowLeft', 'left')) || controller.steer,
+      steer: (Number(held('KeyD', 'ArrowRight', 'right')) - Number(held('KeyA', 'ArrowLeft', 'left')) || controller.steer) * this.steeringSensitivity * (this.invertSteering ? -1 : 1),
       boost: held('ShiftLeft', 'ShiftRight', 'boost') || controller.boost,
       brake: held('Space', 'brake') || controller.brake,
       dock: held('KeyE', 'dock') || controller.dock,

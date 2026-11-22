@@ -2,6 +2,8 @@ export type CameraMode = 'chase' | 'overhead' | 'close';
 export interface FlightSettings {
   camera: CameraMode;
   volume: number;
+  steering: number;
+  invertSteering: boolean;
 }
 
 const KEY = 'orbital-frontier:cockpit';
@@ -13,9 +15,11 @@ export function readFlightSettings(storage?: Pick<Storage, 'getItem'>): FlightSe
     return {
       camera: CAMERA_MODES.includes(saved?.camera) ? saved.camera : 'chase',
       volume: typeof saved?.volume === 'number' && Number.isFinite(saved.volume) ? Math.max(0, Math.min(1, saved.volume)) : 0.7,
+      steering: typeof saved?.steering === 'number' && Number.isFinite(saved.steering) ? Math.max(0.5, Math.min(1, saved.steering)) : 1,
+      invertSteering: saved?.invertSteering === true,
     };
   } catch {
-    return { camera: 'chase', volume: 0.7 };
+    return { camera: 'chase', volume: 0.7, steering: 1, invertSteering: false };
   }
 }
 
