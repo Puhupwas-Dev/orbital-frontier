@@ -16,6 +16,7 @@ import { installRecords, renderAchievements, renderJournal } from './ui/records'
 import { exportJournal, recordFlight } from './game/journal';
 import { clearCheckpoint, readCheckpoint, saveCheckpoint } from './game/checkpoint';
 import { installTacticalMap, mapCoordinates, renderTacticalMap } from './ui/tactical-map';
+import { TutorialGuide } from './game/tutorial';
 
 renderInterface(element('app'));
 installRecords();
@@ -26,6 +27,7 @@ element('hud').insertAdjacentHTML('beforeend', '<div id="hazard-warning" class="
 element('hud').insertAdjacentHTML('beforeend', '<div id="flight-tools" class="flight-tools"><button id="camera-button">Camera · chase <kbd>C</kbd></button></div>');
 document.querySelector('.ship-instruments')!.insertAdjacentHTML('beforeend', '<div class="system-readouts"><span>ENGINE HEAT</span><strong id="heat-value">0%</strong></div>');
 element('flight-tools').insertAdjacentHTML('beforeend', '<button id="shield-button">Shield ready [F]</button>');
+element('hud').insertAdjacentHTML('beforeend', '<aside id="tutorial-panel" class="tutorial-panel" aria-label="Flight school guidance" hidden><span id="lesson-progress"></span><strong id="lesson-title"></strong><p id="lesson-instruction"></p><button id="skip-tutorial">Hide guide</button></aside>');
 const preferences = readPreferences();
 const flightSettings = readFlightSettings();
 const audio = new FlightAudio();
@@ -41,6 +43,7 @@ updateVolume();
 volumeControl.addEventListener('input', updateVolume);
 volumeControl.addEventListener('change', () => saveFlightSettings(flightSettings));
 const targeting = new Targeting();
+const tutorial = new TutorialGuide();
 installTacticalMap(id => {
   if (flight && targeting.select(flight, id)) {
     renderTacticalMap(flight, targeting);
@@ -141,6 +144,7 @@ function launch(): void {
   clearCheckpoint();
   checkpointTimer = 0;
   targeting.reset();
+  tutorial.reset();
   world.load(flight);
   world.setMenu(false);
   element('home').hidden = true;
@@ -234,6 +238,11 @@ function showResult(): void {
 function updateHUD(): void {
   if (!flight || !world) return;
   element('core-count').textContent = String(flight.collected);
+  const lesson = tutorial.update(flight);
+  element('tutorial-panel').hidden = !lesson.visible;
+  element('lesson-progress').textContent = `FLIGHT SCHOOL · ${lesson.progress} / ${lesson.total}`;
+  element('lesson-title').textContent = lesson.title;
+  element('lesson-instruction').textContent = lesson.instruction;
   element('shield-button').textContent = shieldStatus(flight);
   element<HTMLButtonElement>('shield-button').disabled = flight.phase !== 'flying' || flight.shieldCooldown > 0 || flight.fuel < 25;
   element('flight-state-label').textContent = flight.phase === 'paused' ? 'FLIGHT PAUSED' : controls.gamepad.label.toUpperCase();
@@ -312,6 +321,7 @@ function animate(now: number): void {
 }
 
 element('launch-button').addEventListener('click', launch);
+element('skip-tutorial').addEventListener('click', () => { tutorial.skip(); updateHUD(); });
 element('restore-flight').addEventListener('click', () => {
   restoredFlight = readCheckpoint();
   if (restoredFlight) launch();

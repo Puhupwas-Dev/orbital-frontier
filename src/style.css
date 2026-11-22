@@ -14,6 +14,27 @@
   font: 10px var(--mono);
   margin: 10px 0;
 }
+.tutorial-panel {
+  position: absolute;
+  top: 165px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 310px;
+  max-width: 90%;
+  padding: 16px;
+  border: 1px solid rgba(173,245,215,.35);
+  background: rgba(8,18,15,.93);
+  pointer-events: auto;
+}
+.tutorial-panel > span { display: block; font: 8px var(--mono); color: var(--mint); margin-bottom: 10px; }
+.tutorial-panel strong { font-size: 13px; font-weight: 500; }
+.tutorial-panel p { font-size: 11px; line-height: 1.7; color: #b4c8bc; }
+.tutorial-panel button { font-size: 10px; color: var(--mint); border-bottom: 1px solid var(--line); padding: 3px 0; }
+@media(max-width:900px) {
+  .tutorial-panel { top: 225px; padding: 10px 14px; width: 280px; }
+  .tutorial-panel p { font-size: 9px; margin: 7px 0; }
+  .tutorial-panel strong { font-size: 11px; }
+}
 .map-modal { width: 850px; }
 .map-body { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; }
 #sector-map { width: 100%; aspect-ratio: 1; background: #080c10; cursor: crosshair; }
