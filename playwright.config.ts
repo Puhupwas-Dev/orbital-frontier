@@ -5,7 +5,7 @@ const windowsChrome = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const executablePath = process.env.PLAYWRIGHT_CHROME_EXECUTABLE ?? (process.platform === 'win32' && existsSync(windowsChrome) ? windowsChrome : undefined);
 
 export default defineConfig({
-  testDir: './tests/e2e', timeout: 45_000, expect: { timeout: 10_000 },
+  testDir: './tests/e2e', timeout: 60_000, expect: { timeout: 10_000 },
   fullyParallel: false, workers: 1, retries: process.env.CI ? 1 : 0,
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {

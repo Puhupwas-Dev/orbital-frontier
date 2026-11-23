@@ -492,7 +492,6 @@ try {
   world.setCamera(flightSettings.camera);
   applyAccessibility();
   applyHangar();
-  element('camera-button').textContent = `Camera · ${flightSettings.camera} [C]`;
   world.renderer.domElement.addEventListener('webglcontextlost', event => {
     event.preventDefault();
     pause();

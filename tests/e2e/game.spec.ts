@@ -2,15 +2,48 @@ import { expect, test, type Page } from '@playwright/test';
 
 const applicationErrors = new WeakMap<Page, string[]>();
 
-test.beforeEach(async ({ page }) => {
+const clockedFlightTests = new Set([
+  'flies, collects the first core, brakes and resets on restart',
+  'resumes saved recovery state after reload',
+]);
+
+async function advanceFlight(page: Page, milliseconds: number): Promise<void> {
+  // The game bounds each frame's catch-up to 100 ms. Keep those bounds while
+  // advancing simulation time independently of software WebGL throughput.
+  for (let elapsed = 0; elapsed < milliseconds; elapsed += 100) {
+    await page.clock.fastForward(Math.min(100, milliseconds - elapsed));
+  }
+}
+
+async function recoverFirstCore(page: Page): Promise<void> {
+  await page.keyboard.down('w');
+  try {
+    for (let frame = 0; frame < 40; frame++) {
+      await advanceFlight(page, 100);
+      if (await page.locator('#core-count').textContent() === '1') break;
+    }
+    await expect(page.locator('#core-count')).toHaveText('1');
+  } finally {
+    await page.keyboard.up('w');
+  }
+}
+
+test.beforeEach(async ({ page }, testInfo) => {
+  const clocked = clockedFlightTests.has(testInfo.title);
+  if (clocked) await page.clock.install();
   const errors: string[] = [];
   applicationErrors.set(page, errors);
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
-  await page.addInitScript(() => localStorage.setItem('orbital-frontier:v1', JSON.stringify({ muted: true, quality: 'low', scores: {} })));
-  await page.goto('/');
+  await page.addInitScript(() => {
+    if (localStorage.getItem('orbital-frontier:v1') === null) {
+      localStorage.setItem('orbital-frontier:v1', JSON.stringify({ muted: true, quality: 'low', scores: {} }));
+    }
+  });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#universe canvas')).toBeVisible();
   await expect(page.locator('#unsupported-screen')).toBeHidden();
+  if (clocked) await page.clock.pauseAt(await page.evaluate(() => Date.now() + 100));
 });
 
 test('renders the title screen with a live 3D sector and no application errors', async ({ page }) => {
@@ -33,11 +66,11 @@ test('selects a different expedition and launches the correct mission', async ({
 });
 
 test('flies, collects the first core, brakes and resets on restart', async ({ page }) => {
+  test.setTimeout(90_000);
   await page.getByRole('button', { name: 'Begin expedition' }).click();
-  await page.keyboard.down('w');
-  await expect(page.locator('#core-count')).toHaveText('1', { timeout: 20_000 });
-  await page.keyboard.up('w');
+  await recoverFirstCore(page);
   await page.keyboard.down('Space');
+  await advanceFlight(page, 1500);
   await expect.poll(async () => Number(await page.locator('#ship-speed').textContent()), { timeout: 10_000 }).toBeLessThan(5);
   await page.keyboard.up('Space');
   await expect(page.locator('#hull-value')).toHaveText('100%');
@@ -67,12 +100,11 @@ test('saves settings and restores them after a fresh navigation', async ({ page 
   await page.getByRole('button', { name: 'High', exact: true }).click();
   await page.getByRole('button', { name: 'Off', exact: true }).click();
   await page.getByRole('button', { name: 'Close settings' }).click();
-  const restored = await page.context().newPage();
-  await restored.goto('/');
-  await restored.getByRole('button', { name: 'Open settings' }).click();
-  await expect(restored.getByRole('button', { name: 'High', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await expect(restored.getByRole('button', { name: 'On', exact: true })).toBeVisible();
-  await restored.close();
+  // Reload one renderer instead of running two high-quality WebGL scenes.
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: 'Open settings' }).click();
+  await expect(page.getByRole('button', { name: 'High', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'On', exact: true })).toBeVisible();
 });
 
 test('fits a phone viewport and accepts touch flight input', async ({ browser }) => {
@@ -112,10 +144,9 @@ test('cycles signals and restores flight after choosing a map target', async ({ 
 });
 
 test('resumes saved recovery state after reload', async ({ page }) => {
+  test.setTimeout(90_000);
   await page.getByRole('button', { name: 'Begin expedition' }).click();
-  await page.keyboard.down('w');
-  await expect(page.locator('#core-count')).toHaveText('1', { timeout: 20_000 });
-  await page.keyboard.up('w');
+  await recoverFirstCore(page);
   await page.getByRole('button', { name: 'Pause expedition' }).click();
   await page.locator('#save-exit').click();
   await page.reload();
@@ -174,11 +205,17 @@ test('remaps controls, rejects conflicts and restores the selected key after rel
   await expect(page.locator('#bindings-status')).toContainText('already controls reverse thrust');
   await page.keyboard.press('i');
   await expect(page.locator('[data-binding-action="thrust"]')).toHaveText('I');
+  await page.locator('[data-binding-action="camera"]').click();
+  await page.keyboard.press('o');
+  await expect(page.locator('[data-binding-action="camera"]')).toHaveText('O');
   await page.getByRole('button', { name: 'Close settings' }).click();
   await page.reload();
   await page.locator('[data-mission="practice"]').click();
   await page.getByRole('button', { name: 'Begin expedition' }).click();
   await expect(page.locator('#lesson-instruction')).toContainText('Hold I');
+  await expect(page.locator('#camera-button')).toHaveText('Camera · chase [O]');
+  await page.keyboard.press('o');
+  await expect(page.locator('#camera-button')).toHaveText('Camera · overhead [O]');
   await page.keyboard.down('i');
   await expect(page.locator('#lesson-title')).toHaveText('Find your heading');
   await page.keyboard.up('i');

@@ -148,7 +148,7 @@
   font: 9px var(--mono);
 }
 @media(max-width:900px) {
-  .flight-tools { top: 112px; right: 17%; max-width: 180px; }
+  .flight-tools { top: 164px; right: 17%; max-width: 180px; }
   .flight-tools button { font-size: 7px; padding: 7px; }
 }
 .hazard-warning {
