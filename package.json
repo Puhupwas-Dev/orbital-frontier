@@ -1,7 +1,7 @@
 {
   "name": "orbital-frontier",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A single-player 3D orbital salvage game built with Three.js and TypeScript.",
   "type": "module",
   "engines": { "node": ">=22.12.0" },

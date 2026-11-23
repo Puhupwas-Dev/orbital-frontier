@@ -20,10 +20,20 @@ Open the localhost URL printed by Vite, normally http://127.0.0.1:5173. The firs
 - **First light:** six cores, a five-minute window, and a forgiving launch corridor.
 - **The outer belt:** eight cores in a denser field, with a six-minute window.
 - **Against the dark:** six cores and a four-minute extraction window.
+- **Flight school:** three cores, no damage or deadline, and interactive lessons. Practice flights do not set competitive records.
+- **Daily frontier:** seven cores in a sector shared for the current UTC day. Daily records reset when the sector changes.
 
 Fly through mint cores to collect them. The scanner shows unrecovered cores in mint, the home station in amber, asteroids in gray, and your ship as a white triangle. Once all cores are recovered, return within 23 m of the station, brake below 12 m/s, then dock deliberately.
 
 Asteroid impacts reduce hull integrity. Boost consumes a reserve that recharges when released. Crossing the 580 m sector boundary damages the hull and pushes the ship back. A lost hull or expired extraction window ends the expedition. You can restart from the pause screen.
+
+Sustained boost heats the engines. At full heat, boost locks until heat falls to 25%. **F / Shield** spends 25% reserve for 2.5 seconds of protection, followed by a 12-second cooldown. Amber repair kits restore up to 25% hull; blue reserve cells restore up to 45% reserve. A pickup stays available when its resource is full.
+
+**T / Sector map** pauses flight and lets you choose a signal. **C / Camera** cycles chase, overhead and close views. **P / Photo mode** pauses flight and provides orbit, height and distance controls with PNG export.
+
+The pilot log stores achievements and the latest twenty debriefs, with JSON export. Flight analysis explains score bonuses and reviews actual movement and damage. Checkpoints save every five seconds and on pause. **Save expedition & return home** preserves a resumable flight. Starting a new expedition or choosing the regular return-home action discards the checkpoint.
+
+Settings include audio volume, steering response, inverted steering, three ship finishes, reduced camera motion, instrument contrast and larger labels. Saves stay in this browser; exports download locally unless you choose to share them.
 
 **Scoring:** cores × 1,000 + remaining hull × 15 + whole seconds remaining × 10. Completed mission records and preferences are stored locally in this browser. Failed missions show recovery points without saving a personal record.
 
@@ -77,6 +87,6 @@ See [architecture](docs/ARCHITECTURE.md), [asset credits](docs/ASSETS.md), and [
 
 ## Authorship and rights
 
-This initial version was substantially generated and implemented with OpenAI Codex at the repository owner's request. It must not be described as mainly human-written code or as having a longer development history than its actual commits show. Any submission should disclose this assistance and check the receiving platform's requirements.
+This version was substantially generated and implemented with OpenAI Codex at the repository owner's request. It must not be described as mainly human-written code or as having a longer development history than its actual commits show. Any submission should disclose this assistance and check the receiving platform's requirements.
 
 Game visuals and sound are created procedurally in source. No third-party game art, music or proprietary source was copied. Dependencies retain their respective licenses. No open-source license has been granted to the game source by this repository; the owner should decide licensing terms before distributing it to others.

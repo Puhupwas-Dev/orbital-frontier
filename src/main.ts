@@ -25,6 +25,7 @@ import { installDebrief, renderDebrief } from './ui/debrief';
 renderInterface(element('app'));
 installRecords();
 installDebrief();
+document.querySelector('#manual-dialog .controls-list')!.insertAdjacentHTML('afterend', '<p>Q selects the next signal. C changes camera. F activates a shield pulse using 25% reserve. T opens the sector map. P enters photo mode. Boost overheats at 100% and recovers below 25% heat. Amber kits repair hull; blue cells replenish reserve. Flight school provides an open window and no hull damage.</p>');
 document.querySelector('.launch-row')!.insertAdjacentHTML('afterend', '<button id="restore-flight" class="text-button" hidden>Continue saved expedition</button>');
 document.querySelector('#pause-screen .overlay-panel')!.insertAdjacentHTML('beforeend', '<button id="save-exit" class="secondary-button">Save expedition &amp; return home</button>');
 document.querySelector('.result-panel')!.insertAdjacentHTML('beforeend', '<p id="achievement-note" class="achievement-note"></p>');
@@ -32,7 +33,7 @@ element('hud').insertAdjacentHTML('beforeend', '<div id="hazard-warning" class="
 element('hud').insertAdjacentHTML('beforeend', '<div id="flight-tools" class="flight-tools"><button id="camera-button">Camera · chase <kbd>C</kbd></button></div>');
 document.querySelector('.ship-instruments')!.insertAdjacentHTML('beforeend', '<div class="system-readouts"><span>ENGINE HEAT</span><strong id="heat-value">0%</strong></div>');
 element('flight-tools').insertAdjacentHTML('beforeend', '<button id="shield-button">Shield ready [F]</button>');
-element('hud').insertAdjacentHTML('beforeend', '<aside id="tutorial-panel" class="tutorial-panel" aria-label="Flight school guidance" hidden><span id="lesson-progress"></span><strong id="lesson-title"></strong><p id="lesson-instruction"></p><button id="skip-tutorial">Hide guide</button></aside>');
+element('hud').insertAdjacentHTML('beforeend', '<details id="tutorial-panel" class="tutorial-panel" aria-label="Flight school guidance" open hidden><summary><span id="lesson-progress"></span><strong id="lesson-title"></strong></summary><p id="lesson-instruction"></p><button id="skip-tutorial">Hide guide</button></details>');
 const preferences = readPreferences();
 const flightSettings = readFlightSettings();
 const audio = new FlightAudio();
@@ -156,6 +157,7 @@ function launch(): void {
   checkpointTimer = 0;
   targeting.reset();
   tutorial.reset();
+  element<HTMLDetailsElement>('tutorial-panel').open = window.innerHeight > 740 || window.innerWidth > 900;
   world.load(flight);
   world.setMenu(false);
   element('home').hidden = true;
@@ -226,7 +228,7 @@ function showResult(): void {
   recordFlight(flight);
   const unlocked = unlockAchievements(flight);
   element('achievement-note').textContent = unlocked.length ? `Milestones earned: ${unlocked.map(a => a.title).join(' · ')}` : '';
-  const score = complete ? flight.score : flight.collected * 1000;
+  const score = flight.mission.practice ? 0 : complete ? flight.score : flight.collected * 1000;
   const previousBest = missionId === 'daily' ? readDailyRecord(flight.mission.seed) : preferences.scores[missionId] ?? 0;
   const newBest = complete && !flight.mission.practice && score > previousBest;
   if (newBest) {

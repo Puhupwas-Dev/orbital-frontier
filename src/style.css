@@ -91,7 +91,8 @@
   background: rgba(8,18,15,.93);
   pointer-events: auto;
 }
-.tutorial-panel > span { display: block; font: 8px var(--mono); color: var(--mint); margin-bottom: 10px; }
+.tutorial-panel summary > span { display: block; font: 8px var(--mono); color: var(--mint); margin-bottom: 10px; }
+.tutorial-panel summary { cursor: pointer; }
 .tutorial-panel strong { font-size: 13px; font-weight: 500; }
 .tutorial-panel p { font-size: 11px; line-height: 1.7; color: #b4c8bc; }
 .tutorial-panel button { font-size: 10px; color: var(--mint); border-bottom: 1px solid var(--line); padding: 3px 0; }
@@ -181,3 +182,18 @@
   .signal-button { font-size: 8px; padding: 5px; }
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.primary-button:hover{transform:none}}
+.mission-tabs { grid-template-columns: repeat(3, 1fr); }
+.navigation-hud #radar { max-width: 100%; height: auto; aspect-ratio: 1; }
+@media(max-width:900px) { .flight-tools { right: 5%; } }
+@media(max-width:900px) and (max-height:740px) {
+  .hazard-warning { top: 150px; }
+  .tutorial-panel { top: 185px; }
+  .tutorial-panel summary > span { margin-bottom: 5px; }
+  .navigation-hud { width: 100px; }
+  #radar { width: 100px; height: 100px; }
+}
+@media(max-width:360px) {
+  .topbar nav { gap: 2px; }
+  .topbar nav .text-button { font-size: 8px; margin-right: 0; }
+  .mission-tab { font-size: 8px; }
+}

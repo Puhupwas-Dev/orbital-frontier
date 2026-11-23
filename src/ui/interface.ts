@@ -45,7 +45,7 @@ export function renderInterface(root: HTMLElement): void {
         <div class="launch-row"><button id="launch-button" class="primary-button"><span>Begin expedition</span>${icon('arrow')}</button><span class="launch-note">NO DOWNLOAD REQUIRED<br><span id="best-score">YOUR NEXT FRONTIER AWAITS</span></span></div>
       </div>
       <aside class="sector-note" aria-label="Expedition location"><span class="sector-cross">+</span><p>KEPLER EXPANSE</p><span>SECTOR 07 / OUTER ORBIT</span><div class="sector-line"></div><span class="sector-coordinate">38° 14′ N &nbsp; / &nbsp; 112° 08′ E</span></aside>
-      <footer class="home-footer"><div class="mission-steps"><span><b>01</b> PILOT</span><span class="step-line"></span><span><b>02</b> RECOVER</span><span class="step-line"></span><span><b>03</b> RETURN</span></div><div class="system-status"><span class="status-dot"></span> ALL SYSTEMS NOMINAL <span class="version">v0.1</span></div></footer>
+      <footer class="home-footer"><div class="mission-steps"><span><b>01</b> PILOT</span><span class="step-line"></span><span><b>02</b> RECOVER</span><span class="step-line"></span><span><b>03</b> RETURN</span></div><div class="system-status"><span class="status-dot"></span> ALL SYSTEMS NOMINAL <span class="version">v0.2</span></div></footer>
     </main>
 
     <section id="hud" class="hud" aria-label="Flight instruments" hidden>

@@ -17,7 +17,7 @@ test('renders the title screen with a live 3D sector and no application errors',
   await expect(page).toHaveTitle(/Orbital Frontier/);
   await expect(page.getByRole('heading', { name: /ORBITAL.*FRONTIER/ })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Begin expedition' })).toBeVisible();
-  await expect(page.locator('.mission-tab')).toHaveCount(3);
+  await expect(page.locator('.mission-tab')).toHaveCount(5);
   await page.waitForTimeout(500);
   expect(applicationErrors.get(page)).toEqual([]);
 });
@@ -59,7 +59,7 @@ test('freezes the mission clock while paused and while reading the manual', asyn
   await expect(page.getByRole('dialog', { name: 'A pilot’s field guide.' })).toBeVisible();
   await page.getByRole('button', { name: 'Close flight manual' }).click();
   await expect(page.locator('#pause-screen')).toBeHidden();
-  await expect(page.locator('#flight-state-label')).toHaveText('FLIGHT ACTIVE');
+  await expect(page.locator('#flight-state-label')).toHaveText('KEYBOARD / TOUCH');
 });
 
 test('saves settings and restores them after a fresh navigation', async ({ page }) => {
@@ -95,4 +95,73 @@ test('fits a phone viewport and accepts touch flight input', async ({ browser })
   await page.getByRole('button', { name: 'Return to flight program' }).tap();
   await expect(page.locator('#home')).toBeVisible();
   await context.close();
+});
+
+test('cycles signals and restores flight after choosing a map target', async ({ page }) => {
+  await page.getByRole('button', { name: 'Begin expedition' }).click();
+  await page.locator('#cycle-target').click();
+  await expect(page.locator('#target-label')).toHaveText('SURVEY CORE 2');
+  await page.locator('#map-button').click();
+  await expect(page.locator('#map-dialog')).toBeVisible();
+  await expect(page.locator('#pause-screen')).toBeVisible();
+  await page.locator('[data-map-target="3"]').click();
+  await expect(page.locator('[data-map-target="3"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Close sector map' }).click();
+  await expect(page.locator('#target-label')).toHaveText('SURVEY CORE 4');
+  await expect(page.locator('#pause-screen')).toBeHidden();
+});
+
+test('resumes saved recovery state after reload', async ({ page }) => {
+  await page.getByRole('button', { name: 'Begin expedition' }).click();
+  await page.keyboard.down('w');
+  await expect(page.locator('#core-count')).toHaveText('1', { timeout: 20_000 });
+  await page.keyboard.up('w');
+  await page.getByRole('button', { name: 'Pause expedition' }).click();
+  await page.locator('#save-exit').click();
+  await page.reload();
+  await expect(page.locator('#restore-flight')).toBeVisible();
+  await page.locator('#restore-flight').click();
+  await expect(page.locator('#core-count')).toHaveText('1');
+  await expect(page.locator('#hud')).toBeVisible();
+});
+
+test('pauses photo composition, exports a PNG and returns to flight', async ({ page }) => {
+  await page.getByRole('button', { name: 'Begin expedition' }).click();
+  await page.locator('#photo-button').click();
+  await expect(page.locator('#photo-controls')).toBeVisible();
+  const time = await page.locator('#mission-clock').textContent();
+  await page.locator('#photo-yaw').press('Home');
+  await page.locator('#photo-yaw').press('ArrowRight');
+  const downloadPromise = page.waitForEvent('download');
+  await page.locator('#photo-capture').click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toMatch(/orbital-frontier-.*\.png$/);
+  await expect(page.locator('#mission-clock')).toHaveText(time!);
+  await page.locator('#photo-exit').click();
+  await expect(page.locator('#hud')).toBeVisible();
+  await expect(page.locator('#pause-screen')).toBeHidden();
+});
+
+test('restores display and ship finish preferences', async ({ page }) => {
+  await page.getByRole('button', { name: 'Open settings' }).click();
+  await page.locator('#motion-setting').selectOption('reduced');
+  await page.locator('#contrast-setting').check();
+  await page.locator('#large-text-setting').check();
+  await page.locator('#livery-setting').selectOption('ember');
+  await page.getByRole('button', { name: 'Close settings' }).click();
+  await page.reload();
+  await expect(page.locator('#app')).toHaveAttribute('data-motion', 'reduced');
+  await expect(page.locator('#app')).toHaveAttribute('data-contrast', 'true');
+  await page.getByRole('button', { name: 'Open settings' }).click();
+  await expect(page.locator('#livery-setting')).toHaveValue('ember');
+});
+
+test('advances the flight school guide from actual thrust input', async ({ page }) => {
+  await page.locator('[data-mission="practice"]').click();
+  await page.getByRole('button', { name: 'Begin expedition' }).click();
+  await expect(page.locator('#mission-clock')).toHaveText('OPEN');
+  await expect(page.locator('#tutorial-panel')).toBeVisible();
+  await page.keyboard.down('w');
+  await expect(page.locator('#lesson-title')).toHaveText('Find your heading');
+  await page.keyboard.up('w');
 });
