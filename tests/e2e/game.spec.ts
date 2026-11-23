@@ -165,3 +165,49 @@ test('advances the flight school guide from actual thrust input', async ({ page 
   await expect(page.locator('#lesson-title')).toHaveText('Find your heading');
   await page.keyboard.up('w');
 });
+
+test('remaps controls, rejects conflicts and restores the selected key after reload', async ({ page }) => {
+  await page.getByRole('button', { name: 'Open settings' }).click();
+  await page.locator('.keyboard-settings > summary').click();
+  await page.locator('[data-binding-action="thrust"]').click();
+  await page.keyboard.press('s');
+  await expect(page.locator('#bindings-status')).toContainText('already controls reverse thrust');
+  await page.keyboard.press('i');
+  await expect(page.locator('[data-binding-action="thrust"]')).toHaveText('I');
+  await page.getByRole('button', { name: 'Close settings' }).click();
+  await page.reload();
+  await page.locator('[data-mission="practice"]').click();
+  await page.getByRole('button', { name: 'Begin expedition' }).click();
+  await expect(page.locator('#lesson-instruction')).toContainText('Hold I');
+  await page.keyboard.down('i');
+  await expect(page.locator('#lesson-title')).toHaveText('Find your heading');
+  await page.keyboard.up('i');
+  expect(applicationErrors.get(page)).toEqual([]);
+});
+
+test('checks a pilot backup before replacing the profile and keeps malformed data out', async ({ page }) => {
+  await page.getByRole('button', { name: 'Open settings' }).click();
+  await page.locator('.backup-settings > summary').click();
+  const downloadPromise = page.waitForEvent('download');
+  await page.locator('#export-pilot-backup').click();
+  const download = await downloadPromise;
+  const stream = await download.createReadStream();
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream!) chunks.push(Buffer.from(chunk));
+  const payload = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+  await page.locator('#pilot-backup-file').setInputFiles({
+    name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{broken'),
+  });
+  await expect(page.locator('#restore-pilot-backup')).toBeDisabled();
+  await expect(page.locator('#pilot-backup-status')).toContainText('valid JSON');
+  payload.data['orbital-frontier:cockpit'].livery = 'ember';
+  await page.locator('#pilot-backup-file').setInputFiles({
+    name: 'pilot.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(payload)),
+  });
+  await expect(page.locator('#pilot-backup-preview')).toContainText('Ready to restore');
+  await expect(page.locator('#restore-pilot-backup')).toBeEnabled();
+  await page.locator('#restore-pilot-backup').click();
+  await page.getByRole('button', { name: 'Open settings' }).click();
+  await expect(page.locator('#livery-setting')).toHaveValue('ember');
+  expect(applicationErrors.get(page)).toEqual([]);
+});

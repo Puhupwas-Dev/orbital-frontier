@@ -35,6 +35,10 @@ The pilot log stores achievements and the latest twenty debriefs, with JSON expo
 
 Settings include audio volume, steering response, inverted steering, three ship finishes, reduced camera motion, instrument contrast and larger labels. Saves stay in this browser; exports download locally unless you choose to share them.
 
+**Keyboard controls** in settings lets you remap flight actions and utility shortcuts. Conflicting keys are rejected, Escape remains reserved for pause, and the HUD, field guide and flight-school lessons reflect your selected controls. Restore default controls at any time; touch and controller inputs remain available.
+
+**Pilot backup and restore** downloads cockpit preferences, key bindings, scores, achievements, the flight journal and a saved expedition as JSON. Choose a backup file to validate and preview it before replacing this browser's profile. Files over 128 KB, unknown fields and malformed records are rejected. Import attempts restore the previous values if a storage write fails; a recovery error is shown if browser storage also blocks rollback. Download the current profile before replacing it.
+
 **Scoring:** cores × 1,000 + remaining hull × 15 + whole seconds remaining × 10. Completed mission records and preferences are stored locally in this browser. Failed missions show recovery points without saving a personal record.
 
 ## Controls
@@ -64,6 +68,8 @@ npm run test:e2e
 ```
 
 `npm run check` runs type checking, unit tests, and the production build. Playwright runs Chromium with software WebGL enabled for CI. To use an existing Chrome installation, set `PLAYWRIGHT_CHROME_EXECUTABLE` to its executable path before running browser tests. GitHub Actions repeats these checks on pushes and pull requests.
+
+Verification on 23 November 2026: all 67 unit tests, type checking and the production build passed. Live browser checks confirmed conflicting-key rejection, remapping persistence after reload, updated field-guide hints, backup export, malformed-file rejection, saved-expedition preview and restoration of the original profile. The 13-test Playwright suite could not start locally because the Windows environment returned `spawn EPERM` when creating its worker process. The automated browser suite and the latest GitHub Actions result remain unverified.
 
 ## Deployment
 

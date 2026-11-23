@@ -177,6 +177,83 @@
   width: 100%;
 }
 .signal-button:hover { background: rgba(173,245,215,.1); }
+.keyboard-settings,
+.backup-settings {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+}
+.keyboard-settings > summary,
+.backup-settings > summary {
+  cursor: pointer;
+  padding: 8px 0;
+  font-weight: 600;
+  color: var(--mint);
+}
+.keyboard-settings p,
+.backup-settings p {
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.binding-list {
+  display: grid;
+  gap: 8px;
+  margin: 18px 0;
+}
+.binding-list > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.binding-list button,
+.profile-actions button,
+.backup-settings > button {
+  border: 1px solid var(--line);
+  padding: 10px 12px;
+  min-height: 44px;
+  font: 11px var(--mono);
+  overflow-wrap: anywhere;
+}
+.binding-list button {
+  min-width: 110px;
+  max-width: 60%;
+}
+.binding-list button[aria-pressed="true"] {
+  color: var(--mint);
+  border-color: var(--mint);
+}
+.profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.profile-status {
+  color: var(--mint);
+  min-height: 1.7em;
+}
+.profile-status[data-error="true"] {
+  color: #ffad91;
+}
+.backup-settings > label,
+.backup-settings > input {
+  display: block;
+  margin: 16px 0 8px;
+  max-width: 100%;
+}
+.backup-settings > input {
+  font-size: 12px;
+  color: var(--muted);
+}
+.backup-preview {
+  margin: 18px 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+}
+.backup-preview p {
+  margin: 6px 0;
+}
 @media(max-width:900px) {
   .bearing-advice { font-size: 8px; margin: 5px 0; }
   .signal-button { font-size: 8px; padding: 5px; }

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — 23 November 2026
+
+- Configurable keyboard controls with conflict checks, saved mappings and updated HUD, manual and flight-school guidance.
+- Local pilot-profile backup and restore with previews, strict validation, a 128 KB limit and storage rollback.
+- Accessible control capture and compact backup settings for smaller screens.
+- Unit tests for profile round trips, malformed backups, failed storage recovery, control conflicts and remapped lessons; browser scenarios for remapping and restore.
+
 ## 0.2.0 — 22 November 2026
 
 - Selectable signals, bearing guidance, collision predictions and a tactical map.

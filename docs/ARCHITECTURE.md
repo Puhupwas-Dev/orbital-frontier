@@ -33,3 +33,7 @@ Cockpit settings, achievements, journals, daily records and checkpoints have sep
 Practice missions disable hull damage, timer failure and competitive scoring. A state-driven tutorial observes piloting milestones. Scored missions record damage, distance, peak speed and boosting time for achievements and debriefs. Photo mode pauses simulation and changes only camera composition.
 
 Unit tests cover layout, movement, recovery, collisions, resource limits, pause, extraction, failure, scoring and persistence. Browser tests exercise actual keyboard and touch input in the WebGL application. GitHub Actions repeats the build and tests on Linux.
+
+`keybindings.ts` defines the allowed physical keyboard codes and validates unique mappings for every action. `KeyboardEditor` captures one key at a time, preserves keyboard access to cancellation, and applies changes through `FlightControls`. Utility shortcuts translate to the same application actions used by controller inputs. HUD and lesson text use the selected bindings.
+
+`backup.ts` exports only seven game-owned storage keys. Import validates the complete envelope and compares every value with its canonical representation before writing. Restoring snapshots the old values first, changes only those keys, and attempts rollback after storage failures. `ui/backup.ts` previews validated files and clears the running flight before reload so unload checkpoint saving cannot overwrite the imported expedition.

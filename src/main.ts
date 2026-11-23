@@ -21,11 +21,14 @@ import { PhotoStudio } from './ui/photo';
 import { installAccessibility } from './ui/accessibility';
 import { installHangar } from './ui/hangar';
 import { installDebrief, renderDebrief } from './ui/debrief';
+import { bindingLabel, keyLabel, type KeyAction } from './game/keybindings';
+import { KeyboardEditor } from './ui/keybindings';
+import { installPilotBackup } from './ui/backup';
 
 renderInterface(element('app'));
 installRecords();
 installDebrief();
-document.querySelector('#manual-dialog .controls-list')!.insertAdjacentHTML('afterend', '<p>Q selects the next signal. C changes camera. F activates a shield pulse using 25% reserve. T opens the sector map. P enters photo mode. Boost overheats at 100% and recovers below 25% heat. Amber kits repair hull; blue cells replenish reserve. Flight school provides an open window and no hull damage.</p>');
+document.querySelector('#manual-dialog .controls-list')!.insertAdjacentHTML('afterend', '<p id="manual-shortcuts"></p>');
 document.querySelector('.launch-row')!.insertAdjacentHTML('afterend', '<button id="restore-flight" class="text-button" hidden>Continue saved expedition</button>');
 document.querySelector('#pause-screen .overlay-panel')!.insertAdjacentHTML('beforeend', '<button id="save-exit" class="secondary-button">Save expedition &amp; return home</button>');
 document.querySelector('.result-panel')!.insertAdjacentHTML('beforeend', '<p id="achievement-note" class="achievement-note"></p>');
@@ -86,6 +89,42 @@ const controls = new FlightControls(key => {
   }
 });
 controls.bindTouch(element('touch-controls'));
+new KeyboardEditor(controls.bindings, bindings => { controls.setBindings(bindings); updateKeyboardHints(); });
+installPilotBackup(() => { flight = null; controls.active = false; controls.clear(); });
+
+function keyHint(action: KeyAction): string {
+  return keyLabel(controls.bindings[action][0]);
+}
+
+function updateKeyboardHints(): void {
+  element('camera-button').textContent = `Camera · ${flightSettings.camera} [${keyHint('camera')}]`;
+  element('map-button').textContent = `Sector map [${keyHint('map')}]`;
+  element('photo-button').textContent = `Photo mode [${keyHint('photo')}]`;
+  element('cycle-target').textContent = `Next signal [${keyHint('signal')}]`;
+  element('dock-button').textContent = `Dock & complete [${keyHint('dock')}]`;
+  const hints = document.querySelectorAll('.keyboard-hints kbd');
+  const labels = [
+    `${keyHint('thrust')} ${keyHint('reverse')}`, `${keyHint('left')} ${keyHint('right')}`,
+    keyHint('boost'), keyHint('brake'), 'Esc',
+  ];
+  hints.forEach((hint, index) => { hint.textContent = labels[index]; });
+  const manual = document.querySelectorAll('.controls-list kbd');
+  const actions: KeyAction[] = ['thrust', 'reverse', 'left', 'boost', 'brake', 'dock', 'mute'];
+  manual.forEach((hint, index) => {
+    if (index === 6) hint.textContent = 'Esc';
+    else if (index === 2) hint.textContent = `${keyHint('left')} / ${keyHint('right')}`;
+    else hint.textContent = bindingLabel(controls.bindings, actions[index > 6 ? index - 1 : index]);
+  });
+  element('manual-shortcuts').textContent = `${keyHint('signal')} selects the next signal. ${keyHint('camera')} changes camera. ${keyHint('shield')} activates a shield pulse using 25% reserve. ${keyHint('map')} opens the sector map. ${keyHint('photo')} enters photo mode. Boost overheats at 100% and recovers below 25% heat. Amber kits repair hull; blue cells replenish reserve. Flight school provides an open window and no hull damage.`;
+  const approach = document.querySelector('#manual-dialog .manual-steps > div:last-child p');
+  if (approach) {
+    approach.replaceChildren();
+    const title = document.createElement('b');
+    title.textContent = 'Make a careful approach.';
+    approach.append(title, ` Once every core is secured, return within 23 m of the station, brake below 12 m/s, and press ${keyHint('dock')} or tap Dock.`);
+  }
+  if (flight) updateHUD();
+}
 element('settings-dialog').insertAdjacentHTML('beforeend', `
   <div class="setting-row"><label for="steering-setting">Steering response<output id="steering-output"></output></label><input id="steering-setting" type="range" min="50" max="100" step="10"></div>
   <div class="setting-row"><label for="invert-setting">Invert steering direction</label><input id="invert-setting" type="checkbox"></div>`);
@@ -253,12 +292,12 @@ function showResult(): void {
 function updateHUD(): void {
   if (!flight || !world) return;
   element('core-count').textContent = String(flight.collected);
-  const lesson = tutorial.update(flight);
+  const lesson = tutorial.update(flight, controls.bindings);
   element('tutorial-panel').hidden = !lesson.visible;
   element('lesson-progress').textContent = `FLIGHT SCHOOL · ${lesson.progress} / ${lesson.total}`;
   element('lesson-title').textContent = lesson.title;
   element('lesson-instruction').textContent = lesson.instruction;
-  element('shield-button').textContent = shieldStatus(flight);
+  element('shield-button').textContent = shieldStatus(flight).replace('[F]', `[${keyHint('shield')}]`);
   element<HTMLButtonElement>('shield-button').disabled = flight.phase !== 'flying' || flight.shieldCooldown > 0 || flight.fuel < 25;
   element('flight-state-label').textContent = flight.phase === 'paused' ? 'FLIGHT PAUSED' : controls.gamepad.label.toUpperCase();
   const hazard = assessHazards(flight);
@@ -282,7 +321,7 @@ function updateHUD(): void {
   element('objective-title').textContent = allCollected ? 'Bring your ship home' : 'Recover survey cores';
   const docking = canDock(flight);
   element('dock-button').hidden = !docking || flight.phase !== 'flying';
-  element('flight-hint').textContent = allCollected ? docking ? 'Extraction ready. Press E or tap Dock.' : distance(flight.position) < 23 ? 'Hold Space to brake below 12 m/s.' : 'Follow the amber signal back to the station.' : 'Fly through the glowing cores to recover them.';
+  element('flight-hint').textContent = allCollected ? docking ? `Extraction ready. Press ${keyHint('dock')} or tap Dock.` : distance(flight.position) < 23 ? `Hold ${keyHint('brake')} to brake below 12 m/s.` : 'Follow the amber signal back to the station.' : 'Fly through the glowing cores to recover them.';
   const target = targeting.target(flight);
   element('target-label').textContent = target.label.toUpperCase();
   element('target-bearing').textContent = steeringAdvice(bearingTo(flight.position, flight.heading, target));
@@ -361,7 +400,7 @@ element('cycle-target').addEventListener('click', cycleTarget);
 function changeCamera(): void {
   flightSettings.camera = nextCameraMode(flightSettings.camera);
   world?.setCamera(flightSettings.camera);
-  element('camera-button').textContent = `Camera · ${flightSettings.camera} [C]`;
+  element('camera-button').textContent = `Camera · ${flightSettings.camera} [${keyHint('camera')}]`;
   saveFlightSettings(flightSettings);
 }
 element('camera-button').addEventListener('click', changeCamera);
@@ -446,6 +485,7 @@ window.addEventListener('blur', pause);
 updateAudioUI();
 updateQualityUI();
 selectMission('survey');
+updateKeyboardHints();
 element('app').dataset.scene = 'menu';
 try {
   world = new OrbitalWorld(element('universe'), preferences.quality);
