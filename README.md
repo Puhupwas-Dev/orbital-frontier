@@ -93,4 +93,4 @@ See [architecture](docs/ARCHITECTURE.md), [asset credits](docs/ASSETS.md), and [
 
 ## Authorship and rights
 
-This game was created by Puhupwas. Game visuals and sound are created procedurally in source. No third-party game art, music or proprietary source was copied. Dependencies retain their respective licenses. No open-source license has been granted to the game source by this repository; the owner should decide licensing terms before distributing it to others.
+This game was created by Puhupwas-Dev. Game visuals and sound are created procedurally in source. No third-party game art, music or proprietary source was copied. Dependencies retain their respective licenses. No open-source license has been granted to the game source by this repository; the owner should decide licensing terms before distributing it to others.
