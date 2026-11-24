@@ -24,14 +24,17 @@ import { installDebrief, renderDebrief } from './ui/debrief';
 import { bindingLabel, keyLabel, type KeyAction } from './game/keybindings';
 import { KeyboardEditor } from './ui/keybindings';
 import { installPilotBackup } from './ui/backup';
+import { FlightRecorder, saveReplay, type FlightReplay } from './game/replay';
+import { installReplayViewer } from './ui/replay';
 
 renderInterface(element('app'));
 installRecords();
+const replayViewer = installReplayViewer();
 installDebrief();
 document.querySelector('#manual-dialog .controls-list')!.insertAdjacentHTML('afterend', '<p id="manual-shortcuts"></p>');
 document.querySelector('.launch-row')!.insertAdjacentHTML('afterend', '<button id="restore-flight" class="text-button" hidden>Continue saved expedition</button>');
 document.querySelector('#pause-screen .overlay-panel')!.insertAdjacentHTML('beforeend', '<button id="save-exit" class="secondary-button">Save expedition &amp; return home</button>');
-document.querySelector('.result-panel')!.insertAdjacentHTML('beforeend', '<p id="achievement-note" class="achievement-note"></p>');
+document.querySelector('.result-panel')!.insertAdjacentHTML('beforeend', '<p id="achievement-note" class="achievement-note"></p><button id="review-flight" class="secondary-button" hidden>Review this flight</button>');
 element('hud').insertAdjacentHTML('beforeend', '<div id="hazard-warning" class="hazard-warning" role="status"></div>');
 element('hud').insertAdjacentHTML('beforeend', '<div id="flight-tools" class="flight-tools"><button id="camera-button">Camera · chase <kbd>C</kbd></button></div>');
 document.querySelector('.ship-instruments')!.insertAdjacentHTML('beforeend', '<div class="system-readouts"><span>ENGINE HEAT</span><strong id="heat-value">0%</strong></div>');
@@ -63,6 +66,8 @@ let world: OrbitalWorld | undefined;
 const applyAccessibility = installAccessibility(flightSettings, mode => world?.setMotion(mode));
 const applyHangar = installHangar(flightSettings, livery => world?.setLivery(livery));
 let flight: FlightState | null = null;
+let recorder: FlightRecorder | null = null;
+let latestReplay: FlightReplay | null = null;
 let restoredFlight: FlightState | null = null;
 let checkpointTimer = 0;
 element('restore-flight').hidden = !readCheckpoint();
@@ -192,6 +197,9 @@ function launch(): void {
   restoredFlight = null;
   missionId = flight.mission.id;
   flight.phase = 'flying';
+  recorder = new FlightRecorder(flight);
+  latestReplay = null;
+  element<HTMLButtonElement>('review-flight').hidden = true;
   clearCheckpoint();
   checkpointTimer = 0;
   targeting.reset();
@@ -242,6 +250,8 @@ function home(): void {
   clearCheckpoint();
   element('restore-flight').hidden = true;
   flight = null;
+  recorder = null;
+  latestReplay = null;
   controls.active = false;
   controls.clear();
   world?.setMenu(true);
@@ -262,6 +272,10 @@ function showResult(): void {
   controls.active = false;
   controls.clear();
   const complete = flight.phase === 'complete';
+  latestReplay = recorder?.finish(flight) ?? null;
+  if (latestReplay) saveReplay(latestReplay);
+  element<HTMLButtonElement>('review-flight').hidden = !latestReplay;
+  replayViewer.renderArchive();
   renderDebrief(flight);
   clearCheckpoint();
   recordFlight(flight);
@@ -347,6 +361,7 @@ function animate(now: number): void {
     accumulator += dt;
     while (accumulator >= fixedStep && flight.phase === 'flying') {
       const events = stepFlight(flight, input, fixedStep);
+      recorder?.capture(flight, events);
       accumulator -= fixedStep;
       for (const event of events) {
         audio.play(event.type);
@@ -423,6 +438,7 @@ element('retry-graphics').addEventListener('click', () => window.location.reload
 element('dock-button').addEventListener('click', () => {
   if (!flight || flight.phase !== 'flying' || !canDock(flight)) return;
   const events = stepFlight(flight, { thrust: 0, steer: 0, boost: false, brake: true, dock: true }, fixedStep);
+  recorder?.capture(flight, events);
   if (events.some(event => event.type === 'complete')) { audio.play('complete'); showResult(); }
 });
 document.querySelectorAll<HTMLButtonElement>('[data-mission]').forEach(button => button.addEventListener('click', () => selectMission(button.dataset.mission as MissionId)));
@@ -459,7 +475,13 @@ element('sector-map').addEventListener('click', event => {
     updateHUD();
   }
 });
-element('records-button').addEventListener('click', () => { renderAchievements(); renderJournal(); openDialog('records-dialog'); });
+element('records-button').addEventListener('click', () => { renderAchievements(); renderJournal(); replayViewer.renderArchive(); openDialog('records-dialog'); });
+element('review-flight').addEventListener('click', () => {
+  if (!latestReplay) return;
+  replayViewer.renderArchive();
+  openDialog('records-dialog');
+  replayViewer.show(latestReplay);
+});
 element('export-journal').addEventListener('click', exportJournal);
 element('settings-button').addEventListener('click', () => openDialog('settings-dialog'));
 document.querySelectorAll<HTMLButtonElement>('[data-close-dialog]').forEach(button => button.addEventListener('click', () => button.closest('dialog')?.close()));

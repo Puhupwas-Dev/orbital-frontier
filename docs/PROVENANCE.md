@@ -1,9 +1,9 @@
-# Development provenance
+# Repository Provenance
 
-The repository was created by Puhupwas-Dev on 21 November 2026, and the initial README commit is retained.
+The current repository was made by Puhupwas-Dev on 21st November 2026, with README commit intact.
 
-The game - its design, application code, procedural assets, documentation, tests, and debugging - was created and directed by the repository owner, Puhupwas Bind.
+Orbital Frontier is a private game by Puhupwas Bind.
 
-Commits record work when it actually occurred. No dates were backdated, no history was rewritten to imply an older development timeline, and no synthetic commit sequences were created to meet a submission threshold.
+This repository has the source code for the game along with procedurally generated files and documents.
 
-Any licensing or submission decision must describe the actual development process and rights accurately. Eligibility for any program should be assessed against the real development record, not assumed from numeric thresholds.
+Details regarding Assets and Dependencies are found in `docs/ASSETS.md` and Setup and Feature details are in `README.md`.

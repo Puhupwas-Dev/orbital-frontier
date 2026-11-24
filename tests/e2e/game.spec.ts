@@ -248,3 +248,33 @@ test('checks a pilot backup before replacing the profile and keeps malformed dat
   await expect(page.locator('#livery-setting')).toHaveValue('ember');
   expect(applicationErrors.get(page)).toEqual([]);
 });
+
+test('reviews, scrubs and exports a saved flight replay', async ({ page }) => {
+  const replay = {
+    id: 'e2e-flight', createdAt: '2026-11-24T12:00:00.000Z', mission: 'survey', seed: 81427,
+    phase: 'complete', startedAt: 0, endedAt: 10,
+    frames: [
+      { elapsed: 0, x: 0, z: -15, heading: 0, speed: 0, hull: 100, fuel: 100, heat: 0, cores: 0, events: [] },
+      { elapsed: 5, x: 25, z: -80, heading: 0.5, speed: 18, hull: 90, fuel: 80, heat: 20, cores: 1, events: ['core'] },
+      { elapsed: 10, x: 60, z: -120, heading: 0.8, speed: 7, hull: 90, fuel: 75, heat: 5, cores: 6, events: ['complete'] },
+    ],
+  };
+  await page.evaluate(value => localStorage.setItem('orbital-frontier:replays:v1', JSON.stringify([value])), replay);
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('#records-button').click();
+  await expect(page.locator('#replay-list')).toContainText('First light');
+  await page.getByRole('button', { name: 'Review route' }).click();
+  await expect(page.locator('#replay-player')).toBeVisible();
+  await expect(page.locator('#replay-map')).toBeVisible();
+  await expect(page.locator('#replay-speed')).toHaveText('0 m/s');
+  await page.locator('#replay-timeline').fill('500');
+  await expect(page.locator('#replay-summary')).toContainText('00:05');
+  await expect(page.locator('#replay-speed')).toHaveText('18 m/s');
+  const downloadPromise = page.waitForEvent('download');
+  await page.locator('#replay-export').click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe('orbital-frontier-survey-81427-replay.json');
+  await page.getByRole('button', { name: 'Back to pilot log' }).click();
+  await expect(page.locator('#replay-archive')).toBeVisible();
+  expect(applicationErrors.get(page)).toEqual([]);
+});

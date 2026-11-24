@@ -12,4 +12,4 @@ All game-specific visuals and sound in this initial implementation are procedura
 
 Three.js is MIT-licensed. Vite, TypeScript, Vitest and Playwright retain their respective open-source licenses; license files are included with installed dependencies. No stock photography, third-party models, sampled music or proprietary artwork is bundled.
 
-Kepler Expanse, Pathfinder PF–01, and location identifiers are fictional world-building details.
+Kepler Expanse, Pathfinder PF-01, and location identifiers are fictional world-building details.

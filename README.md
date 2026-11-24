@@ -1,45 +1,45 @@
 # Orbital Frontier
 
-**The quiet edge of everything. Take flight. Find what was lost. Bring it home.**
+**The silent edge of all. Fly into the void. Recover the past. Come home.**
 
-Orbital Frontier is a single-player browser game set in a fictional orbital survey sector. Pilot the Pathfinder through an asteroid field, recover lost survey cores, and return to the extraction station before the window closes.
+Orbital Frontier is a single-player browser game, taking place in a fictional orbital survey sector. Navigate the Pathfinder through an asteroid field, recover the lost survey cores, and make it back to the extraction station before the window expires.
 
-## Play locally
+## Run locally
 
-Requires Node.js 22.12 or newer and a modern WebGL 2 browser with hardware acceleration.
+Needs Node.js 22.12 or newer and a modern browser with hardware acceleration supporting WebGL 2.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the localhost URL printed by Vite, normally http://127.0.0.1:5173. The first installation needs network access; the game does not fetch remote assets or call a backend while playing.
+Start playing using the localhost address printed by Vite, most often http://127.0.0.1:5173. Initial installation requires internet access; game does not download any remote content nor communicates with the backend while playing.
 
-## The expedition
+## The expeditions
 
-- **First light:** six cores, a five-minute window, and a forgiving launch corridor.
-- **The outer belt:** eight cores in a denser field, with a six-minute window.
-- **Against the dark:** six cores and a four-minute extraction window.
-- **Flight school:** three cores, no damage or deadline, and interactive lessons. Practice flights do not set competitive records.
-- **Daily frontier:** seven cores in a sector shared for the current UTC day. Daily records reset when the sector changes.
+- **First light:** six cores, five minutes window, and easy launch route.
+- **The outer belt:** eight cores in a crowded field, window size is six minutes.
+- **Against the dark:** six cores and a four minutes extraction window.
+- **Flight school:** three cores, no damage nor deadline allowed, and interactive tutorials. Demo flights cannot be entered to competition tables.
+- **Daily frontier:** seven cores in the sector used during the UTC day. Records expire with daily change in the sector.
 
-Fly through mint cores to collect them. The scanner shows unrecovered cores in mint, the home station in amber, asteroids in gray, and your ship as a white triangle. Once all cores are recovered, return within 23 m of the station, brake below 12 m/s, then dock deliberately.
+Harvest all the cores of the mint-colored asteroid by passing through them. Undetected cores appear on the HUD in mint color, station in amber color, asteroids in gray color, and your spacecraft as a white triangle. Once you harvest all the cores, head towards the station to within 23 m range, decelerate below 12 m/s and dock safely.
 
-Asteroid impacts reduce hull integrity. Boost consumes a reserve that recharges when released. Crossing the 580 m sector boundary damages the hull and pushes the ship back. A lost hull or expired extraction window ends the expedition. You can restart from the pause screen.
+Collision with anything damages the hull of the spacecraft. Usage of boost utilizes reserve and it will recharge only if you come to rest. Collisions within the 580 m sector border damage the hull and will push the spacecraft backwards. Damage to the hull and the closure of the extraction window means the end of the run. You can play another round by pausing the game from the pause menu.
 
-Sustained boost heats the engines. At full heat, boost locks until heat falls to 25%. **F / Shield** spends 25% reserve for 2.5 seconds of protection, followed by a 12-second cooldown. Amber repair kits restore up to 25% hull; blue reserve cells restore up to 45% reserve. A pickup stays available when its resource is full.
+Usage of boost raises the temperature of the thrusters. Once the thrusters become fully hot, boost gets locked until the temperature drops to 25%. **F / Shield** consumes 25% of the reserve in 2.5 seconds and cooldown period is 12 seconds. Kits of amber color repair the hull up to 25%, blue reserve cells will refill 45% of the reserve. The object disappears once it is filled to full capacity.
 
-**T / Sector map** pauses flight and lets you choose a signal. **C / Camera** cycles chase, overhead and close views. **P / Photo mode** pauses flight and provides orbit, height and distance controls with PNG export.
+**T / Sector map** halts the flight allowing you to choose a signal. **C / Camera** switches between chase, overhead and close camera views. **P / Photo mode** pauses the flight and offers orbit, height and distance settings as well as PNG file export.
 
-The pilot log stores achievements and the latest twenty debriefs, with JSON export. Flight analysis explains score bonuses and reviews actual movement and damage. Checkpoints save every five seconds and on pause. **Save expedition & return home** preserves a resumable flight. Starting a new expedition or choosing the regular return-home action discards the checkpoint.
+Your pilot log contains all your achievements and the last twenty debriefs which you may export in JSON format. Flight recorder logs the last five flights with events and telemetry. Flight recordings may be accessed right after the flight or from pilot log to be scrubbed, played and exported in JSON format. The recordings are not included in the pilot profile backup. Flight analysis explains the calculation of bonus points and includes an analysis of actual flight and damage. Checkpoints are saved every five seconds and upon pausing the flight. **Save expedition & return home** saves your resumable flight. Starting a new expedition or selecting the default return home option will erase the checkpoint.
 
-Settings include audio volume, steering response, inverted steering, three ship finishes, reduced camera motion, instrument contrast and larger labels. Saves stay in this browser; exports download locally unless you choose to share them.
+Settings allow you to control the audio volume, steering sensitivity, inverted steering, three ship finishes, reduced camera movement, instruments contrast and bigger labels. Saves are stored in this browser; exports are downloaded or shared.
 
-**Keyboard controls** in settings lets you remap flight actions and utility shortcuts. Conflicting keys are rejected, Escape remains reserved for pause, and the HUD, field guide and flight-school lessons reflect your selected controls. Restore default controls at any time; touch and controller inputs remain available.
+**Keymap controls** in settings allows you to customize the mappings of actions and utilities on the keyboard. Conflicting keymaps will be rejected, Escape will always be mapped to pause, and HUD, field guide and flight school lessons will use the chosen keymap. The default keymaps can be restored at any time; touch controls and controllers will still work.
 
-**Pilot backup and restore** downloads cockpit preferences, key bindings, scores, achievements, the flight journal and a saved expedition as JSON. Choose a backup file to validate and preview it before replacing this browser's profile. Files over 128 KB, unknown fields and malformed records are rejected. Import attempts restore the previous values if a storage write fails; a recovery error is shown if browser storage also blocks rollback. Download the current profile before replacing it.
+**Pilot backup/restore** saves cockpit configuration, keybindings, score, achievements, the flight log and a saved expedition to JSON. Select a backup file to validate and see what it contains, then click Replace This Pilot to replace this browser pilot. File size larger than 128 KB, unknown fields and malformed records will be rejected. If the import fails due to storage write problems, it will try to recover previous state, but the failure will be shown if browser storage is not cooperating with the rollback. Backup the current profile first before replacing it.
 
-**Scoring:** cores × 1,000 + remaining hull × 15 + whole seconds remaining × 10. Completed mission records and preferences are stored locally in this browser. Failed missions show recovery points without saving a personal record.
+**Scoring:** number of cores × 1,000 + remaining hull × 15 + remaining whole seconds × 10. Mission complete records and preferences are saved locally in this browser. Failed missions are shown with recovery points without personal record being saved.
 
 ## Controls
 
