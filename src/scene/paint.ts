@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Livery } from '../game/livery';
 
-/** Named materials allow repainting repeatedly without matching previous colors. */
+/** Named materials make it easy to find them when repainting. */
 export function paintShip(ship: THREE.Group, livery: Livery): void {
   const painted = new Set<THREE.Material>();
   ship.traverse(object => {

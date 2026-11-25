@@ -314,7 +314,7 @@ export class ReplayViewer {
     element('replay-hull').textContent = `${Math.round(current.hull)}%`;
     element('replay-fuel').textContent = `${Math.round(current.fuel)}%`;
     element('replay-heat').textContent = `${Math.round(current.heat)}%`;
-    const total = mission?.cores ?? 0;
+    const total = this.staticFlight?.mission.cores ?? mission?.cores ?? 0;
     element('replay-cores').textContent = `${current.cores} / ${total}`;
     this.draw(current.x, current.z, current.heading);
   }

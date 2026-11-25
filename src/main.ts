@@ -1,7 +1,7 @@
 import './style.css';
 import { FlightControls } from './game/input';
 import { FlightAudio } from './game/audio';
-import { createFlight, stepFlight, speed, distance, canDock, formatTime, MISSIONS, type FlightState, type MissionId } from './game/model';
+import { advancePracticeSector, createFlight, practiceSectorNumber, stepFlight, speed, distance, canDock, formatTime, MISSIONS, type FlightState, type MissionId } from './game/model';
 import { readPreferences, savePreferences } from './game/storage';
 import { OrbitalWorld } from './scene/world';
 import { element, icon, renderInterface } from './ui/interface';
@@ -212,7 +212,9 @@ function launch(): void {
   element('pause-screen').hidden = true;
   element('result-screen').hidden = true;
   element('app').dataset.scene = 'flight';
-  element('hud-mission').textContent = flight.mission.name.toUpperCase();
+  element('hud-mission').textContent = flight.mission.practice
+    ? `FLIGHT SCHOOL · SECTOR ${String(practiceSectorNumber(flight.mission.seed)).padStart(2, '0')}`
+    : flight.mission.name.toUpperCase();
   element('core-total').textContent = String(flight.mission.cores);
   element('core-progress').innerHTML = Array.from({ length: flight.mission.cores }, () => '<span></span>').join('');
   element('toast').classList.remove('visible');
@@ -303,6 +305,31 @@ function showResult(): void {
   element<HTMLButtonElement>('replay-button').focus({ preventScroll: true });
 }
 
+function continueFlightSchool(): boolean {
+  if (!flight?.mission.practice || flight.phase !== 'complete') return false;
+  const replay = recorder?.finish(flight) ?? null;
+  if (replay) saveReplay(replay);
+  const unlocked = unlockAchievements(flight);
+  const next = advancePracticeSector(flight);
+  if (!next) return false;
+  flight = next;
+  recorder = new FlightRecorder(flight);
+  tutorial.skip();
+  targeting.reset();
+  world?.load(flight);
+  element('hud-mission').textContent = `FLIGHT SCHOOL · SECTOR ${String(practiceSectorNumber(flight.mission.seed)).padStart(2, '0')}`;
+  element('core-total').textContent = String(flight.mission.cores);
+  element('core-progress').innerHTML = Array.from({ length: flight.mission.cores }, () => '<span></span>').join('');
+  element('dock-button').hidden = true;
+  replayViewer.renderArchive();
+  saveCheckpoint(flight);
+  updateHUD();
+  showToast(unlocked.length
+    ? `Flight school complete. Sector ${String(practiceSectorNumber(flight.mission.seed)).padStart(2, '0')} is ready.`
+    : `Sector secured. Sector ${String(practiceSectorNumber(flight.mission.seed)).padStart(2, '0')} is ready.`);
+  return true;
+}
+
 function updateHUD(): void {
   if (!flight || !world) return;
   element('core-count').textContent = String(flight.collected);
@@ -378,7 +405,7 @@ function animate(now: number): void {
           void flash.offsetWidth;
           flash.classList.add('flash');
           showToast(`Collision detected. Hull integrity ${Math.round(flight.hull)}%.`);
-        } else { showResult(); }
+        } else if (event.type !== 'complete' || !continueFlightSchool()) { showResult(); }
       }
     }
   } else { accumulator = 0; }
@@ -439,7 +466,10 @@ element('dock-button').addEventListener('click', () => {
   if (!flight || flight.phase !== 'flying' || !canDock(flight)) return;
   const events = stepFlight(flight, { thrust: 0, steer: 0, boost: false, brake: true, dock: true }, fixedStep);
   recorder?.capture(flight, events);
-  if (events.some(event => event.type === 'complete')) { audio.play('complete'); showResult(); }
+  if (events.some(event => event.type === 'complete')) {
+    audio.play('complete');
+    if (!continueFlightSchool()) showResult();
+  }
 });
 document.querySelectorAll<HTMLButtonElement>('[data-mission]').forEach(button => button.addEventListener('click', () => selectMission(button.dataset.mission as MissionId)));
 for (const quality of ['low', 'high'] as const) {

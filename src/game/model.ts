@@ -44,12 +44,13 @@ export interface FlightState {
   metrics: { damageTaken: number; maxSpeed: number; boostSeconds: number; travelled: number };
 }
 export type FlightEvent = { type: 'collect'; id: number } | { type: 'supply'; kind: Supply['kind']; id: number } | { type: 'impact'; damage: number } | { type: 'complete' | 'failed' };
+const PRACTICE_BASE_SEED = 30112;
 
 export const MISSIONS: readonly Mission[] = [
   { id: 'survey', name: 'First light', subtitle: 'Survey expedition', description: 'Find six lost survey cores. A quiet sector, with room to learn.', cores: 6, duration: 300, asteroids: 85, spread: 260, seed: 81427 },
   { id: 'deep', name: 'The outer belt', subtitle: 'Deep-field expedition', description: 'Eight cores in a denser asteroid field. Watch your hull.', cores: 8, duration: 360, asteroids: 160, spread: 330, seed: 19471 },
   { id: 'rush', name: 'Against the dark', subtitle: 'Timed expedition', description: 'Recover six cores before the four-minute extraction window closes.', cores: 6, duration: 240, asteroids: 115, spread: 300, seed: 65924 },
-  { id: 'practice', name: 'Flight school', subtitle: 'Practice sector', description: 'Learn recovery and docking with three cores, no damage, and an open extraction window. Practice flights do not set scores.', cores: 3, duration: 900, asteroids: 12, spread: 140, seed: 30112, practice: true },
+  { id: 'practice', name: 'Flight school', subtitle: 'Open-ended expedition', description: 'Learn the controls, then keep going. Each safe docking opens a harder sector; practice flights have no timer or hull damage.', cores: 3, duration: 900, asteroids: 12, spread: 140, seed: PRACTICE_BASE_SEED, practice: true },
   { id: 'daily', name: 'Daily frontier', subtitle: 'Daily sector', description: 'A new shared sector each UTC day. Recover seven cores in five minutes. Daily records reset with the sector.', cores: 7, duration: 300, asteroids: 130, spread: 300, seed: 0 },
 ];
 
@@ -58,6 +59,12 @@ export const WORLD_RADIUS = 580;
 export const DOCK_RADIUS = 23;
 export const DOCK_SPEED = 12;
 export const CORE_RADIUS = 11;
+const PRACTICE_SECTOR_LIMIT = 20;
+
+export function practiceSectorNumber(seed: number): number {
+  const sector = (seed >>> 0) - PRACTICE_BASE_SEED;
+  return sector >= 0 && sector < PRACTICE_SECTOR_LIMIT ? sector + 1 : 1;
+}
 
 export function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
@@ -83,7 +90,18 @@ export function speed(state: FlightState): number {
 
 export function createFlight(missionId: MissionId, sectorSeed?: number): FlightState {
   const definition = MISSIONS.find(m => m.id === missionId) ?? MISSIONS[0];
-  const mission = definition.id === 'daily' ? { ...definition, seed: sectorSeed ?? dailySeed() } : definition;
+  const practiceSector = definition.practice ? practiceSectorNumber(sectorSeed ?? definition.seed) : 1;
+  const mission = definition.id === 'daily'
+    ? { ...definition, seed: sectorSeed ?? dailySeed() }
+    : definition.practice
+      ? {
+          ...definition,
+          seed: sectorSeed ?? definition.seed,
+          cores: Math.min(3 + Math.floor((practiceSector - 1) / 2), 8),
+          asteroids: Math.min(12 + (practiceSector - 1) * 8, 140),
+          spread: Math.min(140 + (practiceSector - 1) * 10, 300),
+        }
+      : definition;
   const random = seededRandom(mission.seed);
   const cores: Core[] = Array.from({ length: mission.cores }, (_, id) => {
     const angle = id / mission.cores * Math.PI * 2;
@@ -91,7 +109,7 @@ export function createFlight(missionId: MissionId, sectorSeed?: number): FlightS
     return { id, x: Math.sin(angle) * radius, z: -Math.cos(angle) * radius, collected: false };
   });
   const asteroids: Asteroid[] = [];
-  // Clear the launch corridor, extraction zone and immediate core approach areas.
+  // Leave room around the launch route, station, and first core approach.
   for (let attempt = 0; asteroids.length < mission.asteroids && attempt < 5000; attempt++) {
     const angle = random() * Math.PI * 2;
     const radius = 50 + random() * 440;
@@ -107,6 +125,21 @@ export function createFlight(missionId: MissionId, sectorSeed?: number): FlightS
     supplies: generateSupplies(cores, asteroids),
     metrics: { damageTaken: 0, maxSpeed: 0, boostSeconds: 0, travelled: 0 },
   };
+}
+
+export function advancePracticeSector(state: FlightState): FlightState | null {
+  if (!state.mission.practice || state.phase !== 'complete') return null;
+  const currentSector = practiceSectorNumber(state.mission.seed);
+  const nextSector = currentSector === PRACTICE_SECTOR_LIMIT ? 1 : currentSector + 1;
+  const seed = PRACTICE_BASE_SEED + nextSector - 1;
+  const next = createFlight('practice', seed);
+  next.elapsed = state.elapsed;
+  next.hull = state.hull;
+  next.fuel = state.fuel;
+  next.heat = state.heat;
+  next.overheated = state.overheated;
+  next.metrics = { ...state.metrics };
+  return next;
 }
 
 export function closestApproach(start: Vec2, end: Vec2, target: Vec2): number {
@@ -160,13 +193,13 @@ export function stepFlight(state: FlightState, input: FlightInput, delta: number
   const drag = Math.exp(-(input.brake ? 5 : thrust === 0 ? 1.25 : 0.4) * dt);
   state.velocity.x *= drag;
   state.velocity.z *= drag;
-  const currentSpeed = speed(state);
+  const shipSpeed = speed(state);
   const limit = state.boosting ? 112 : 62;
-  if (currentSpeed > limit) {
-    // Smoothly shed excess boost speed instead of snapping on key release.
-    const targetSpeed = Math.max(limit, currentSpeed - 38 * dt);
-    state.velocity.x *= targetSpeed / currentSpeed;
-    state.velocity.z *= targetSpeed / currentSpeed;
+  if (shipSpeed > limit) {
+    // Ease excess speed down when boost ends instead of cutting it abruptly.
+    const targetSpeed = Math.max(limit, shipSpeed - 38 * dt);
+    state.velocity.x *= targetSpeed / shipSpeed;
+    state.velocity.z *= targetSpeed / shipSpeed;
   }
   const previous = { ...state.position };
   state.position.x += state.velocity.x * dt;

@@ -2,44 +2,44 @@
 
 **The silent edge of all. Fly into the void. Recover the past. Come home.**
 
-Orbital Frontier is a single-player browser game, taking place in a fictional orbital survey sector. Navigate the Pathfinder through an asteroid field, recover the lost survey cores, and make it back to the extraction station before the window expires.
+Orbital Frontier is a single-player browser game set in a fictional orbital survey sector. Fly the Pathfinder through an asteroid field, recover the lost survey cores, and reach the extraction station before the window closes.
 
 ## Run locally
 
-Needs Node.js 22.12 or newer and a modern browser with hardware acceleration supporting WebGL 2.
+You need Node.js 22.12 or newer and a modern browser with hardware acceleration and WebGL 2 support.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Start playing using the localhost address printed by Vite, most often http://127.0.0.1:5173. Initial installation requires internet access; game does not download any remote content nor communicates with the backend while playing.
+Open the localhost address printed by Vite, usually http://127.0.0.1:5173. Installing dependencies requires internet access. During play, the game loads no remote content and makes no backend requests.
 
 ## The expeditions
 
-- **First light:** six cores, five minutes window, and easy launch route.
-- **The outer belt:** eight cores in a crowded field, window size is six minutes.
-- **Against the dark:** six cores and a four minutes extraction window.
-- **Flight school:** three cores, no damage nor deadline allowed, and interactive tutorials. Demo flights cannot be entered to competition tables.
-- **Daily frontier:** seven cores in the sector used during the UTC day. Records expire with daily change in the sector.
+- **First light:** recover six cores in five minutes. The launch route is clear.
+- **The outer belt:** recover eight cores in a crowded field within six minutes.
+- **Against the dark:** recover six cores before the four-minute window closes.
+- **Flight school:** begin with three cores and twelve asteroids. Dock safely to open denser sectors. Core count grows to eight, while ship resources and session time carry over. There is no timer or hull damage. Every cleared sector gets a replay, and checkpoints let you resume a long session. Practice flights do not record scores.
+- **Daily frontier:** find seven cores in a sector that changes each UTC day. Records reset with the sector.
 
-Harvest all the cores of the mint-colored asteroid by passing through them. Undetected cores appear on the HUD in mint color, station in amber color, asteroids in gray color, and your spacecraft as a white triangle. Once you harvest all the cores, head towards the station to within 23 m range, decelerate below 12 m/s and dock safely.
+Collect the cores from mint-colored asteroids by flying through them. The HUD shows uncollected cores in mint, the station in amber, asteroids in gray, and your ship as a white triangle. After collecting every core, approach the station within 23 m, slow below 12 m/s, and dock.
 
-Collision with anything damages the hull of the spacecraft. Usage of boost utilizes reserve and it will recharge only if you come to rest. Collisions within the 580 m sector border damage the hull and will push the spacecraft backwards. Damage to the hull and the closure of the extraction window means the end of the run. You can play another round by pausing the game from the pause menu.
+Collisions damage the hull and push the ship away from the obstacle. The sector boundary is 580 m from the center and also damages the hull when crossed. Boost uses reserve fuel, which recharges while the ship is at rest. A destroyed hull or an expired extraction window ends a scored run. Start another round from the pause menu.
 
-Usage of boost raises the temperature of the thrusters. Once the thrusters become fully hot, boost gets locked until the temperature drops to 25%. **F / Shield** consumes 25% of the reserve in 2.5 seconds and cooldown period is 12 seconds. Kits of amber color repair the hull up to 25%, blue reserve cells will refill 45% of the reserve. The object disappears once it is filled to full capacity.
+Boost heats the thrusters. At full heat, it locks until the temperature falls to 25%. **F / Shield** spends 25% reserve over 2.5 seconds and has a 12-second cooldown. Amber repair kits restore up to 25% hull; blue reserve cells restore 45% fuel. A supply disappears when the matching resource is full.
 
-**T / Sector map** halts the flight allowing you to choose a signal. **C / Camera** switches between chase, overhead and close camera views. **P / Photo mode** pauses the flight and offers orbit, height and distance settings as well as PNG file export.
+**T / Sector map** pauses flight while you choose a signal. **C / Camera** switches between chase, overhead, and close views. **P / Photo mode** pauses flight and lets you adjust orbit, height, and distance, then export a PNG.
 
-Your pilot log contains all your achievements and the last twenty debriefs which you may export in JSON format. Flight recorder logs the last five flights with events and telemetry. Flight recordings may be accessed right after the flight or from pilot log to be scrubbed, played and exported in JSON format. The recordings are not included in the pilot profile backup. Flight analysis explains the calculation of bonus points and includes an analysis of actual flight and damage. Checkpoints are saved every five seconds and upon pausing the flight. **Save expedition & return home** saves your resumable flight. Starting a new expedition or selecting the default return home option will erase the checkpoint.
+Your pilot log keeps achievements and the last twenty debriefs. You can export them as JSON. The flight recorder keeps event and telemetry logs for the last five flights. Open a recording after a flight or from the pilot log to replay, scrub, or export it. Recordings are separate from pilot backups. Flight analysis shows how bonus points were calculated and summarizes the flight and any damage. Checkpoints save every five seconds and whenever you pause. Choose **Save expedition & return home** to keep a flight for later. Starting a new expedition or choosing the default return-home option erases that checkpoint.
 
-Settings allow you to control the audio volume, steering sensitivity, inverted steering, three ship finishes, reduced camera movement, instruments contrast and bigger labels. Saves are stored in this browser; exports are downloaded or shared.
+Settings cover audio volume, steering sensitivity, inverted steering, three ship finishes, camera movement, instrument contrast, and label size. Saves stay in this browser. You can download or share exports.
 
-**Keymap controls** in settings allows you to customize the mappings of actions and utilities on the keyboard. Conflicting keymaps will be rejected, Escape will always be mapped to pause, and HUD, field guide and flight school lessons will use the chosen keymap. The default keymaps can be restored at any time; touch controls and controllers will still work.
+Use **Keymap controls** in settings to remap keyboard actions and utilities. Conflicting bindings are rejected, and Escape always pauses the game. HUD hints, the field guide, and flight school lessons use your chosen keys. You can restore the defaults at any time. Touch controls and gamepads work as before.
 
-**Pilot backup/restore** saves cockpit configuration, keybindings, score, achievements, the flight log and a saved expedition to JSON. Select a backup file to validate and see what it contains, then click Replace This Pilot to replace this browser pilot. File size larger than 128 KB, unknown fields and malformed records will be rejected. If the import fails due to storage write problems, it will try to recover previous state, but the failure will be shown if browser storage is not cooperating with the rollback. Backup the current profile first before replacing it.
+**Pilot backup and restore** saves cockpit settings, keybindings, scores, achievements, the flight log, and a saved expedition as JSON. Choose a backup file to validate it and preview its contents. Select **Replace This Pilot** to import it. Files over 128 KB, unknown fields, and malformed records are rejected. If writing the imported data fails, the game tries to restore the previous profile. It reports an error if the browser also blocks that rollback. Export a backup of your current profile before replacing it.
 
-**Scoring:** number of cores × 1,000 + remaining hull × 15 + remaining whole seconds × 10. Mission complete records and preferences are saved locally in this browser. Failed missions are shown with recovery points without personal record being saved.
+**Scoring:** cores × 1,000 + remaining hull × 15 + whole seconds left × 10. Completed mission records and preferences are saved in this browser. Failed missions show recovery points but do not set a personal record.
 
 ## Controls
 
@@ -53,9 +53,9 @@ Settings allow you to control the audio volume, steering sensitivity, inverted s
 - **M:** mute / unmute.
 - **Q / Next signal:** cycle unrecovered cores. The scanner gives the shortest turn toward the selected signal and switches to the station after recovery.
 
-Phones and tablets have on-screen flight buttons and a Dock button. Opening the field guide or settings during flight pauses the mission; closing it resumes only if that dialog caused the pause. Switching away from the browser also pauses the expedition.
+Phones and tablets have on-screen flight controls and a Dock button. Opening the field guide or settings during a flight pauses the mission. Closing the dialog resumes only if it caused the pause. Switching away from the browser also pauses the expedition.
 
-Standard controllers are supported: left stick steers, right/left triggers thrust forward/reverse, right shoulder boosts, B brakes, A docks, X cycles signals, Y changes camera, and Start pauses. Press a controller button to activate browser detection. Nonstandard mappings are ignored to avoid unexpected controls.
+Standard controllers are supported. The left stick steers, the triggers thrust forward or reverse, and the right shoulder button boosts. B brakes, A docks, X cycles signals, Y changes the camera, and Start pauses. Press a controller button to let the browser detect it. Other mappings are ignored.
 
 ## Build and verify
 
@@ -69,7 +69,7 @@ npm run test:e2e
 
 `npm run check` runs type checking, unit tests, and the production build. Playwright runs Chromium with software WebGL enabled for CI. To use an existing Chrome installation, set `PLAYWRIGHT_CHROME_EXECUTABLE` to its executable path before running browser tests. GitHub Actions repeats these checks on pushes and pull requests.
 
-Verification on 23 November 2026: all 67 unit tests, type checking and the production build passed. Live browser checks confirmed conflicting-key rejection, remapping persistence after reload, updated field-guide hints, backup export, malformed-file rejection, saved-expedition preview and restoration of the original profile. The 13-test Playwright suite could not start locally because the Windows environment returned `spawn EPERM` when creating its worker process. The automated browser suite and the latest GitHub Actions result remain unverified.
+Verification on 23 November 2026: all 67 unit tests, type checking, and the production build passed. Manual browser checks covered conflicting-key rejection, remapping after reload, updated field-guide hints, backup export, malformed-file rejection, saved-expedition preview, and profile restoration. The 13-test Playwright suite did not start locally. Windows returned `spawn EPERM` when Playwright tried to create a worker process. The automated browser suite and latest GitHub Actions result have not been verified.
 
 ## Deployment
 
@@ -93,4 +93,4 @@ See [architecture](docs/ARCHITECTURE.md), [asset credits](docs/ASSETS.md), and [
 
 ## Authorship and rights
 
-This game was created by Puhupwas-Dev. Game visuals and sound are created procedurally in source. No third-party game art, music or proprietary source was copied. Dependencies retain their respective licenses. No open-source license has been granted to the game source by this repository; the owner should decide licensing terms before distributing it to others.
+Puhupwas-Dev created this game. The visuals and sound are generated by the source code. The project does not include third-party game art, music, or proprietary source. Dependencies keep their own licenses. This repository does not grant an open-source license to the game. The owner should choose license terms before distributing it.

@@ -5,9 +5,9 @@ export interface HazardWarning {
   message: string;
 }
 
-/** Predict against velocity, so drifting sideways is treated as a real hazard. */
+/** Project the path using velocity so sideways drift counts as a hazard. */
 export function assessHazards(state: FlightState): HazardWarning {
-  const currentSpeed = speed(state);
+  const shipSpeed = speed(state);
   const future = {
     x: state.position.x + state.velocity.x * 1.8,
     z: state.position.z + state.velocity.z * 1.8,
@@ -15,7 +15,7 @@ export function assessHazards(state: FlightState): HazardWarning {
   if (distance(future) > WORLD_RADIUS - 10) {
     return { severity: 'danger', message: 'Sector boundary ahead · brake and turn inward' };
   }
-  if (currentSpeed > 8) {
+  if (shipSpeed > 8) {
     const collision = state.asteroids.some(asteroid =>
       closestApproach(state.position, future, asteroid) < asteroid.radius + 6);
     if (collision) return { severity: 'danger', message: 'Collision course · brake or change heading' };

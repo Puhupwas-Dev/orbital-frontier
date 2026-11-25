@@ -17,7 +17,7 @@ export function recoverSupplies(state: FlightState, previous: Vec2): Supply[] {
   const recovered: Supply[] = [];
   for (const supply of state.supplies) {
     if (supply.collected || closestApproach(previous, state.position, supply) >= 10) continue;
-    // A full resource leaves the pickup available for a later approach.
+    // Leave the pickup in place so it can be collected after the resource is spent.
     if (supply.kind === 'repair' && state.hull >= 100) continue;
     if (supply.kind === 'reserve' && state.fuel >= 100) continue;
     supply.collected = true;

@@ -59,7 +59,7 @@ export function readBindings(storage?: Pick<Storage, 'getItem'>): KeyBindings {
   try {
     const value: unknown = JSON.parse((storage ?? localStorage).getItem(BINDINGS_KEY) ?? 'null');
     if (validateBindings(value)) return cloneBindings(value);
-  } catch { /* Defaults remain playable when storage is blocked. */ }
+  } catch { /* Default controls still work if storage is blocked. */ }
   return defaultBindings();
 }
 

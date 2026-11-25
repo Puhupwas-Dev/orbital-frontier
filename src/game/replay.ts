@@ -1,4 +1,4 @@
-import { formatTime, MISSIONS, WORLD_RADIUS, type FlightEvent, type FlightState, type MissionId } from './model';
+import { createFlight, formatTime, MISSIONS, WORLD_RADIUS, type FlightEvent, type FlightState, type MissionId } from './model';
 
 export const REPLAY_KEY = 'orbital-frontier:replays:v1';
 export const REPLAY_SAMPLE_SECONDS = 1;
@@ -164,8 +164,9 @@ export function validateReplay(value: unknown): value is FlightReplay {
   if (!isObject(value) || Object.keys(value).some(key => !['id', 'createdAt', 'mission', 'seed', 'phase', 'startedAt', 'endedAt', 'frames'].includes(key)) ||
     typeof value.id !== 'string' || value.id.length < 1 || value.id.length > 120) return false;
   if (typeof value.createdAt !== 'string' || !Number.isFinite(Date.parse(value.createdAt))) return false;
-  const mission = MISSIONS.find(candidate => candidate.id === value.mission);
-  if (!mission || !Number.isInteger(value.seed) || !finite(value.seed, 0, 0xffffffff)) return false;
+  const definition = MISSIONS.find(candidate => candidate.id === value.mission);
+  if (!definition || !Number.isInteger(value.seed) || !finite(value.seed, 0, 0xffffffff)) return false;
+  const mission = createFlight(definition.id, value.seed).mission;
   if (value.phase !== 'complete' && value.phase !== 'failed') return false;
   const maximumElapsed = mission.practice ? 86400 : mission.duration;
   if (!finite(value.startedAt, 0, maximumElapsed) || !finite(value.endedAt, value.startedAt, maximumElapsed)) return false;

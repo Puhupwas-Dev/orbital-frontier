@@ -29,7 +29,7 @@ export function readAchievements(storage?: Pick<Storage, 'getItem'>): EarnedAchi
       const date = saved?.[achievement.id];
       if (typeof date === 'string' && Number.isFinite(Date.parse(date))) result[achievement.id] = date;
     }
-  } catch { /* Fresh profile when storage is unavailable. */ }
+  } catch { /* Use a fresh profile if storage is unavailable. */ }
   return result;
 }
 
@@ -41,6 +41,6 @@ export function unlockAchievements(state: FlightState): Achievement[] {
   const existing = readAchievements();
   const unlocked = earnedFromFlight(state, existing);
   for (const achievement of unlocked) existing[achievement.id] = new Date().toISOString();
-  try { localStorage.setItem(KEY, JSON.stringify(existing)); } catch { /* Optional profile persistence. */ }
+  try { localStorage.setItem(KEY, JSON.stringify(existing)); } catch { /* Achievement saves are best-effort. */ }
   return unlocked;
 }

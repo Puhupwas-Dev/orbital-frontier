@@ -31,7 +31,7 @@ function ids(value: unknown, allowed: number[]): value is number[] {
 export function readCheckpoint(storage?: Pick<CheckpointStorage, 'getItem'>): FlightState | null {
   try {
     const c = JSON.parse((storage ?? localStorage).getItem(KEY) ?? 'null');
-    if (!c || c.version !== 1 || !MISSIONS.some(m => m.id === c.mission) || !Number.isInteger(c.seed)) return null;
+    if (!c || c.version !== 1 || !MISSIONS.some(m => m.id === c.mission) || !bounded(c.seed, 0, 0xffffffff) || !Number.isInteger(c.seed)) return null;
     const state = createFlight(c.mission, c.seed);
     if (!bounded(c.position?.x, -WORLD_RADIUS, WORLD_RADIUS) || !bounded(c.position?.z, -WORLD_RADIUS, WORLD_RADIUS) ||
       Math.hypot(c.position.x, c.position.z) > WORLD_RADIUS ||
@@ -65,5 +65,5 @@ export function readCheckpoint(storage?: Pick<CheckpointStorage, 'getItem'>): Fl
 }
 
 export function clearCheckpoint(storage?: Pick<CheckpointStorage, 'removeItem'>): void {
-  try { (storage ?? localStorage).removeItem(KEY); } catch { /* Optional storage. */ }
+  try { (storage ?? localStorage).removeItem(KEY); } catch { /* Clearing a checkpoint is best-effort. */ }
 }

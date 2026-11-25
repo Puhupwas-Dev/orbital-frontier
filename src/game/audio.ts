@@ -28,7 +28,7 @@ export class FlightAudio {
         this.engineOscillator.start();
       }
       await this.context.resume();
-    } catch { /* Sound is optional on browsers without Web Audio. */ }
+    } catch { /* Browsers without Web Audio can still run the game. */ }
   }
 
   setMuted(muted: boolean): void {

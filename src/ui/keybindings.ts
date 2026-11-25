@@ -71,7 +71,7 @@ export class KeyboardEditor {
 
   private capture = (event: KeyboardEvent): void => {
     if (!this.pending || !element<HTMLDialogElement>('settings-dialog').open) return;
-    // Preserve Tab navigation so the cancel button remains reachable without a mouse.
+    // Keep Tab navigation so the cancel button stays reachable without a mouse.
     if (event.code === 'Tab') return;
     if (['Enter', 'Space'].includes(event.code) && event.target instanceof HTMLButtonElement &&
       event.target !== this.buttons.get(this.pending)) return;

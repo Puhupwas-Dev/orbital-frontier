@@ -167,7 +167,7 @@ export function exportPilotBackup(storage?: Pick<PilotStorage, 'getItem'>, date 
   const payload: PilotBackup = {
     game: 'orbital-frontier-pilot-backup', version: 1, createdAt: date.toISOString(), data,
   };
-  // Validate our own export so every downloaded file is also safe to import.
+  // Validate exports too, so the game can safely read its own files.
   const parsed = parsePilotBackup(JSON.stringify(payload));
   return JSON.stringify(parsed.file, null, 2);
 }

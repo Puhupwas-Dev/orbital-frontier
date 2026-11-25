@@ -22,5 +22,5 @@ export function readPreferences(storage?: Pick<Storage, 'getItem'>): Preferences
 }
 
 export function savePreferences(preferences: Preferences, storage?: Pick<Storage, 'setItem'>): void {
-  try { (storage ?? window.localStorage).setItem(KEY, JSON.stringify(preferences)); } catch { /* Gameplay works when local storage is unavailable. */ }
+  try { (storage ?? window.localStorage).setItem(KEY, JSON.stringify(preferences)); } catch { /* The game still works if preferences cannot be saved. */ }
 }

@@ -90,7 +90,7 @@ export function createRockGeometry(seed: number): THREE.BufferGeometry {
   const random = seededRandom(seed);
   const geometry = new THREE.IcosahedronGeometry(1, 1);
   const positions = geometry.getAttribute('position');
-  // Quantized vertex hashing keeps duplicate face vertices together.
+  // Quantize vertices before hashing so matching face corners share a key.
   const displacements = new Map<string, number>();
   for (let i = 0; i < positions.count; i++) {
     const x = positions.getX(i), y = positions.getY(i), z = positions.getZ(i);

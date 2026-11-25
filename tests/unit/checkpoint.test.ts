@@ -21,6 +21,23 @@ it('restores recovery and metrics into a paused deterministic daily sector', () 
   expect(restored.metrics).toEqual(state.metrics);
 });
 
+it('restores the correct difficulty after continuing flight school in a later sector', () => {
+  let data = '';
+  const storage = { getItem: () => data, setItem: (_: string, value: string) => { data = value; } };
+  const state = createFlight('practice', 30118);
+  state.elapsed = 1200;
+  state.cores[0].collected = true;
+  state.collected = 1;
+  expect(saveCheckpoint(state, storage)).toBe(true);
+
+  const restored = readCheckpoint(storage)!;
+  expect(restored.mission.seed).toBe(30118);
+  expect(restored.mission.cores).toBe(6);
+  expect(restored.mission.asteroids).toBe(60);
+  expect(restored.elapsed).toBe(1200);
+  expect(restored.collected).toBe(1);
+});
+
 it('rejects corrupted coordinates, duplicate recovered ids, and terminal flights', () => {
   let data = '';
   const storage = { getItem: () => data, setItem: (_: string, value: string) => { data = value; } };

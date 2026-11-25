@@ -112,7 +112,7 @@ export function installPilotBackup(prepareReload: () => void): void {
     const result = restorePilotBackup(candidate.file);
     message(result.message, !result.ok);
     if (!result.ok) { restoreButton.disabled = false; return; }
-    // Forget the current flight before reload; beforeunload must not overwrite the imported checkpoint.
+    // Clear the live flight before reload, or beforeunload could overwrite the imported checkpoint.
     prepareReload();
     reset();
     window.location.reload();

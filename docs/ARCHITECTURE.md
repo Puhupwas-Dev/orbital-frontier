@@ -1,39 +1,43 @@
-# Architecture and design
+# Architecture
 
-The game is powered by TypeScript, Three.js and Vite. The simulation is isolated from WebGL and the DOM. Either keyboard or pointer input controls the 60 Hz simulation; the render rate is bound to browser frame rate. The catch-up time is limited, and the game is paused on hidden or unfocused tab while the mission continues.
+Orbital Frontier uses TypeScript, Three.js, and Vite. The flight simulation does not depend on WebGL or the DOM. Keyboard, touch, and gamepad input update the simulation at 60 Hz, while rendering follows the browser's frame rate. The game caps catch-up time and pauses when the page is hidden or loses focus, so a background tab does not consume mission time.
 
-## Flight mechanics
+## Flight simulation
 
-The playable area is an X/Z plane shown in 3D with a trailing camera. Heading zero is oriented towards negative Z direction; positive headings rotate towards positive X. The thrust provides an acceleration, drag or brake decreases the inertia speed. The boost is spent for the duration of physics update which corresponds to the amount of fuel.
+The ship moves on an X/Z plane inside a 3D scene. Heading zero points toward negative Z. Positive heading turns toward positive X. Thrust changes velocity. Drag and braking slow the ship. Boost burns fuel and heats the thrusters.
 
-Random seeded generators provide a repeatable field. There are no asteroids in the launch corridor, station and close to the first core approach. The first core is straight ahead so that the first docking attempt could be done safely.
+Seeded random generation makes each sector repeatable. Asteroids are kept out of the launch corridor and clear of the station and initial core approach. The first core sits ahead of the launch point to give new pilots a straightforward first recovery.
 
-Collision and collection tests use the nearest point of the ship’s movement segment to ensure no objects are missed between frames. Collision pushes the ship out of the collision volume and provides temporary immunity. Docking requires all cores, proximity, slow speed, and an additional input. The terminal mission states are not updated.
+Collision and collection checks use the closest point along the ship's movement between simulation steps. This catches objects the ship might otherwise pass through between frames. A collision separates the ship from the obstacle and grants brief immunity. Docking requires all cores, a safe distance and speed, and a separate docking action. Completed and failed flights no longer advance.
 
 ## Rendering
 
-Objects are created by code. Asteroids are created in three batches. A pool is used for particle system objects. High level quality has bloom but constrains the device pixel ratio while low quality does direct rendering with a limited device pixel ratio. The Planet has procedural noise shaders.
+Scene geometry, materials, and effects are built in code. Asteroids are created in batches. Particles reuse pooled objects. High quality enables bloom and limits the pixel ratio. Low quality skips post-processing and uses a smaller pixel ratio. The planet surface uses procedural noise shaders.
 
-## User interface and Accessibility
+## Interface and accessibility
 
-All buttons use native elements and have visible focus. The dialog boxes have keyboard focus support. Polite live region technique is employed for flight events. Announcements are made on high frequent instruments. Pointer capture is used in touch controls. Reduced motion setting disables user interface animations and movements of title and camera.
+Controls use native buttons with visible keyboard focus. Dialogs support keyboard focus, and flight events are announced through a polite live region. Touch controls use pointer capture. Reduced-motion settings limit interface animation and camera movement.
 
-The game requires visual spatial navigation; there is no support for non-visual navigation. Keyboard, touch and game pads are supported input devices. Customization of camera motions, instrument labels and contrast is available. There is no multiplayer support or cloud saves.
+The game depends on visual spatial navigation and does not provide non-visual navigation. Keyboard, touch, and gamepad controls are supported. Players can adjust camera motion, instrument contrast, and label size. There is no multiplayer or cloud-save support.
 
-## Persistence and Validation
+## Saves and validation
 
-User preferences and personal data persist to `orbital-frontier:v1`. Malformed save files, access denial, and total use of local storage have no effect on the game functioning. There are no account services, telemetry and there is no integration with the runtime API.
+Preferences and pilot data are stored in the browser under `orbital-frontier:v1`, with separate keys for settings, achievements, journals, daily records, and checkpoints. Storage denial, malformed saves, or a full storage quota should not prevent a flight from running. The game has no account service, telemetry, or runtime backend.
 
-Configuration, achievements, journals, daily logs, and checkpoints use separate local storage locations. Checkpoints contain only flight data, since asteroids, cores, and supplies are recreated depending on the mission seed. Range check and ID validation are applied to filter malformed saves. Daily logs are bound to UTC sector seed.
+Checkpoints store flight state rather than generated objects. Cores, asteroids, and supplies can be recreated from the mission seed. Imported values are checked for valid ranges and identifiers. Daily records use a sector seed based on the UTC date.
 
-## Extended Flight Systems
+## Extended flight systems
 
-`navigation.ts` listens for signals and determines the bearing; `hazards.ts` predicts the hazards depending on the velocity. Shields spend the reserve and are being damaged during the time of the pulse, despite collision separation being turned on. Boost speed is capped to the amount of the fuel and thermal capacity. Supplies are gathered through the swept collection mechanism.
+`navigation.ts` selects signals and calculates their bearings. `hazards.ts` checks the ship's projected path for nearby risks. Shields use reserve while active. Collision separation still applies during a shield pulse. Fuel and heat limit boost speed. Supplies use the same swept-path checks as core collection.
 
-Practice modes disable hull damage, timer failure and competition scoring. State-guided tutorials track flying achievements. Scored missions tally hull damage, distance, top speed and boost time for achievements and debriefing. Photo mode halts simulation and changes only camera composition. The flight log logs position and cockpit telemetry at each second and mission event. It caches up to five valid route logs in a separate local-storage key; lengthy logs are trimmed, invalid logs are discarded, and any storage errors do not interfere with completion of the flight. Playback interpolates between samples, clamps seeking to the logged interval and re-draws the seeded sector map without affecting the simulation.
+Flight school has no hull damage, countdown failure, or score. Safe docking starts the next deterministic sector. Sector density grows over twenty sectors and then cycles, while session time, ship resources, and flight metrics carry forward. Each cleared sector gets a replay, and the active sector is checkpointed immediately. The tutorial runs in the first sector.
 
-Tests cover layout, movement, recovery, collision detection, resource limits, pause, extraction, mission failures, scoring and persistence. Browser tests verify real keyboard and touch events in the WebGL application. GitHub Actions rebuilds and runs the tests on Linux.
+Scored missions track damage, distance, top speed, and boost time for the debrief and achievements. Photo mode pauses flight and changes the camera only. The flight recorder samples position and cockpit telemetry once per second and on mission events. It keeps up to five route logs in a separate storage key. Long or invalid logs are trimmed or discarded, and storage errors do not interrupt play. Playback interpolates between samples, limits seeking to the recording's duration, and redraws the seeded sector without changing the simulation.
 
-The `keybindings.ts` file contains the supported physical keyboard codes and checks unique binding of every action. `KeyboardEditor` accepts one key at a time, keeps keyboard control over cancelling and binds changes via `FlightControls`. Shortcut keys correspond to the same application actions available on controllers. Text and lessons in the HUD employ selected bindings.
+## Input and backups
 
-The `backup.ts` file includes just seven storage keys for which the game is responsible. Import function validates the whole envelope and compares values with the original one prior to writing them down. Backup restoration procedure will use the old values and make modifications in these keys, trying the rollbacks if there are any storage problems. The `ui/backup.ts` file shows validated backups and wipes the current flight.
+`game/keybindings.ts` defines supported physical keyboard codes and checks that each action has a unique binding. The keyboard editor captures one key at a time. Its cancel action remains available from the keyboard. HUD hints and lessons use the selected bindings. Controllers keep their existing mappings.
+
+`game/backup.ts` validates the backup envelope and the supported storage keys before replacing a pilot profile. The UI previews a valid backup and clears the active flight before restoring it. If a storage write fails, the restore path attempts to put the previous values back.
+
+Unit tests cover movement, recovery, collisions, resource limits, pausing, extraction, mission failure, scoring, and persistence. Browser tests exercise keyboard and touch input in the WebGL application. GitHub Actions runs the build and tests on Linux.

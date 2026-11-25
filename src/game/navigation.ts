@@ -5,7 +5,7 @@ export interface NavigationTarget extends Vec2 {
   label: string;
 }
 
-/** Signed shortest turn: positive is a clockwise turn in the flight plane. */
+/** Returns the shortest signed turn. Positive angles turn clockwise in the flight plane. */
 export function bearingTo(position: Vec2, heading: number, target: Vec2): number {
   const absolute = Math.atan2(target.x - position.x, position.z - target.z);
   return Math.atan2(Math.sin(absolute - heading), Math.cos(absolute - heading));

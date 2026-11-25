@@ -29,6 +29,7 @@ export class OrbitalWorld {
   private targetCamera = new THREE.Vector3();
   private targetLook = new THREE.Vector3();
   private cameraLook = new THREE.Vector3();
+  private projectedTarget = new THREE.Vector3();
   private menu = true;
   private cameraMode: CameraMode = 'chase';
   private photoCamera: PhotoCamera | null = null;
@@ -107,7 +108,7 @@ export class OrbitalWorld {
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
     geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
     this.scene.add(new THREE.Points(geometry, new THREE.PointsMaterial({ size: 1.8, sizeAttenuation: false, vertexColors: true, transparent: true, opacity: 0.7, fog: false, depthWrite: false })));
-    // A sparse distant belt adds depth without downloaded sky textures.
+    // Keep the distant belt sparse so the sky has depth without texture downloads.
     const beltPositions: number[] = [];
     for (let i = 0; i < 1600; i++) {
       const x = (random() - 0.5) * 3600;
@@ -221,15 +222,17 @@ export class OrbitalWorld {
         this.targetCamera.set(state.position.x - Math.sin(state.heading) * 24, 13, state.position.z + Math.cos(state.heading) * 24);
         this.targetLook.set(state.position.x + Math.sin(state.heading) * 35, 0, state.position.z - Math.cos(state.heading) * 35);
       }
-      this.coreGroups.forEach((group, index) => {
+      for (let index = 0; index < this.coreGroups.length; index++) {
+        const group = this.coreGroups[index];
         group.visible = !state.cores[index].collected;
         group.children[0].rotation.y += flying ? dt * 0.8 : 0;
         group.position.y = this.reducedMotion ? 2.5 : 2.5 + Math.sin(this.time * 1.5 + index) * 0.5;
-      });
-      this.supplyGroups.forEach((group, index) => {
+      }
+      for (let index = 0; index < this.supplyGroups.length; index++) {
+        const group = this.supplyGroups[index];
         group.visible = !state.supplies[index].collected;
         group.rotation.y += flying ? dt : 0;
-      });
+      }
       if (this.photoCamera) {
         const { yaw, elevation, distance } = this.photoCamera;
         this.targetCamera.set(
@@ -257,7 +260,7 @@ export class OrbitalWorld {
   }
 
   project(position: Vec2): { x: number; y: number; visible: boolean } {
-    const point = new THREE.Vector3(position.x, 6, position.z).project(this.camera);
+    const point = this.projectedTarget.set(position.x, 6, position.z).project(this.camera);
     return { x: (point.x * 0.5 + 0.5) * this.container.clientWidth, y: (-point.y * 0.5 + 0.5) * this.container.clientHeight, visible: point.z < 1 && point.z > -1 && Math.abs(point.x) < 0.9 && Math.abs(point.y) < 0.8 };
   }
 
@@ -282,13 +285,14 @@ export class OrbitalWorld {
   private updateParticles(dt: number): void {
     const positions = this.particles.geometry.getAttribute('position');
     const colors = this.particles.geometry.getAttribute('color');
-    this.particleData.forEach((particle, index) => {
-      if (particle.life <= 0) { colors.setXYZ(index, 0, 0, 0); return; }
+    const decay = Math.exp(-dt * 2.4);
+    for (let index = 0; index < this.particleData.length; index++) {
+      const particle = this.particleData[index];
+      if (particle.life <= 0) { colors.setXYZ(index, 0, 0, 0); continue; }
       particle.life -= dt;
       positions.setXYZ(index, positions.getX(index) + particle.velocity.x * dt, positions.getY(index) + particle.velocity.y * dt, positions.getZ(index) + particle.velocity.z * dt);
-      const decay = Math.exp(-dt * 2.4);
       colors.setXYZ(index, colors.getX(index) * decay, colors.getY(index) * decay, colors.getZ(index) * decay);
-    });
+    }
     positions.needsUpdate = colors.needsUpdate = true;
   }
 

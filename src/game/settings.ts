@@ -34,7 +34,7 @@ export function readFlightSettings(storage?: Pick<Storage, 'getItem'>): FlightSe
 }
 
 export function saveFlightSettings(settings: FlightSettings): void {
-  try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch { /* Optional persistence. */ }
+  try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch { /* Saving settings is best-effort. */ }
 }
 
 export function nextCameraMode(current: CameraMode): CameraMode {

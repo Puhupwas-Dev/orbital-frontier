@@ -44,7 +44,7 @@ export function recordFlight(state: FlightState, storage?: JournalStorage, date 
     travelled: Math.round(state.metrics.travelled), maxSpeed: Math.round(state.metrics.maxSpeed),
   };
   const entries = [entry, ...previous].slice(0, LIMIT);
-  try { (storage ?? localStorage).setItem(KEY, JSON.stringify(entries)); } catch { /* Gameplay survives storage limits. */ }
+  try { (storage ?? localStorage).setItem(KEY, JSON.stringify(entries)); } catch { /* The flight log is optional if storage is full. */ }
   return entries;
 }
 

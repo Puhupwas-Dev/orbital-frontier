@@ -180,6 +180,16 @@ it('exports and imports the supported replay envelope, rejecting broken files', 
   expect(() => exportReplayJSON({ ...replay, frames: [] })).toThrow(/invalid/);
 });
 
+it('validates and replays later flight-school sectors with their increased core count', () => {
+  const state = createFlight('practice', 30114);
+  state.collected = state.mission.cores;
+  const replay = finishFlight(state, 180.5);
+  expect(replay.mission).toBe('practice');
+  expect(replay.seed).toBe(30114);
+  expect(replay.frames.at(-1)?.cores).toBe(4);
+  expect(validateReplay(parseReplayJSON(exportReplayJSON(replay)))).toBe(true);
+});
+
 it('lists event markers in time order without exposing mutable frame arrays', () => {
   const replay = finishFlight();
   replay.frames[0].events = ['core', 'impact'];

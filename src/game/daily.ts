@@ -18,5 +18,5 @@ export function readDailyRecord(seed: number, storage?: Pick<Storage, 'getItem'>
 
 export function saveDailyRecord(seed: number, score: number): void {
   if (!Number.isSafeInteger(score) || score < 0) return;
-  try { localStorage.setItem(KEY, JSON.stringify({ seed, score })); } catch { /* Offline play remains available. */ }
+  try { localStorage.setItem(KEY, JSON.stringify({ seed, score })); } catch { /* Daily records are optional. */ }
 }

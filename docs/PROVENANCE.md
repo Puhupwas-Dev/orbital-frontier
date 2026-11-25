@@ -1,9 +1,7 @@
-# Repository Provenance
+# Project provenance
 
-The current repository was made by Puhupwas-Dev on 21st November 2026, with README commit intact.
+Orbital Frontier is a single-player game owned by Puhupwas Bind and maintained under the Puhupwas-Dev account. Development began on 21 November 2026.
 
-Orbital Frontier is a private game by Puhupwas Bind.
+The repository contains the game source, project documentation, and build configuration. The source generates the visuals and sound. Dependency details and asset notes are in [ASSETS.md](ASSETS.md).
 
-This repository has the source code for the game along with procedurally generated files and documents.
-
-Details regarding Assets and Dependencies are found in `docs/ASSETS.md` and Setup and Feature details are in `README.md`.
+For setup and gameplay instructions, see the [README](../README.md).
