@@ -27,7 +27,7 @@ Collect the cores from mint-colored asteroids by flying through them. The HUD sh
 
 Collisions damage the hull and push the ship away from the obstacle. The sector boundary is 580 m from the center and also damages the hull when crossed. Boost uses reserve fuel, which recharges while the ship is at rest. A destroyed hull or an expired extraction window ends a scored run. Start another round from the pause menu.
 
-Boost heats the thrusters. At full heat, it locks until the temperature falls to 25%. **F / Shield** spends 25% reserve over 2.5 seconds and has a 12-second cooldown. Amber repair kits restore up to 25% hull; blue reserve cells restore 45% fuel. A supply disappears when the matching resource is full.
+Boost heats the thrusters. At full heat, it locks until the temperature falls to 25%. **F / Shield** spends 25% reserve over 2.5 seconds and has a 12-second cooldown. Amber repair kits restore up to 25% hull. Blue reserve cells restore 45% fuel. A supply disappears when the matching resource is full.
 
 **T / Sector map** pauses flight while you choose a signal. **C / Camera** switches between chase, overhead, and close views. **P / Photo mode** pauses flight and lets you adjust orbit, height, and distance, then export a PNG.
 
@@ -69,7 +69,7 @@ npm run test:e2e
 
 `npm run check` runs type checking, unit tests, and the production build. Playwright runs Chromium with software WebGL enabled for CI. To use an existing Chrome installation, set `PLAYWRIGHT_CHROME_EXECUTABLE` to its executable path before running browser tests. GitHub Actions repeats these checks on pushes and pull requests.
 
-Verification on 23 November 2026: all 67 unit tests, type checking, and the production build passed. Manual browser checks covered conflicting-key rejection, remapping after reload, updated field-guide hints, backup export, malformed-file rejection, saved-expedition preview, and profile restoration. The 13-test Playwright suite did not start locally. Windows returned `spawn EPERM` when Playwright tried to create a worker process. The automated browser suite and latest GitHub Actions result have not been verified.
+Verification on 25 November 2026: type checking, all 84 unit tests, and the production build passed. The unit suite includes a 30-minute flight-school simulation run. Manual browser checks covered conflicting-key rejection, remapping after reload, updated field-guide hints, backup export, malformed-file rejection, saved-expedition preview, and profile restoration. Playwright could not start locally because Windows returned `spawn EPERM` while it tried to create a worker process. The latest GitHub Actions result has not been verified.
 
 ## Deployment
 
