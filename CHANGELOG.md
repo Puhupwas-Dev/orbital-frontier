@@ -1,28 +1,9 @@
 # Changelog
 
-## Unreleased - 23 November 2026
-
-- Configurable keyboard controls with conflict checks, saved mappings and updated HUD, manual and flight-school guidance.
-- Local pilot-profile backup and restore with previews, strict validation, a 128 KB limit and storage rollback.
-- Accessible control capture and compact backup settings for smaller screens.
-- Unit tests cover profile round trips, malformed backups, failed storage recovery, control conflicts, and remapped lessons. Browser scenarios cover remapping and restore.
-
-## 0.2.0 - 22 November 2026
-
-- Selectable signals, bearing guidance, collision predictions and a tactical map.
-- Chase, close, and overhead cameras with paused photo composition and PNG export.
-- Standard gamepads, steering preferences and adjustable audio volume.
-- Engine heat, reserve-powered shields, repair kits and reserve pickups.
-- Interactive flight school and a daily UTC sector with separate records.
-- Persistent achievements, a twenty-flight journal, exported logs and validated checkpoints.
-- Ship finishes, score breakdowns, flight reviews and contrast/motion/text preferences.
-- Expanded simulation and browser verification with compact screen layout improvements.
-
-## 0.1.0 - 22 November 2026
-
-- Initial playable single-player orbital salvage game with three seeded expeditions.
-- Keyboard and touch input, boost, braking, collisions, recovery and docking.
-- Procedural ship, station, asteroid belt, planet and sound effects.
-- Scanner, flight instruments, pause menu, field guide and mission debrief.
-- Saved preferences and personal records.
-- TypeScript checks, simulation tests, browser tests and GitHub Actions CI.
+## [1.0.0] - 2026-11-30
+### Added
+- **Flight & Moment-to-Moment Play**: Responsive banking/drifting, animated thruster flames, directional impact sparks, speed streaks, hazard screen distortion (with reduced-motion support), lateral strafe (`Z/X`), roll (`,/.`), dash (`V`), 180° quick-turn (`B`), tether/tractor beam (`G`), interactive docking corridor with optional assist, subsystem power balancing (`1-4`), and in-flight emergency repairs (`R`).
+- **Missions & Exploration**: Salvage contracts, rescue escape-pod missions, anomaly scanning, fragile timed deliveries, optional bonus relics, random encounters, multi-step mission chains, 10 interconnected sectors with fog-of-war map, handcrafted landmarks, and independent difficulty presets.
+- **Progression & Customization**: Credits economy, 5 unlockable ships (`Pathfinder`, `Kestrel`, `Titan Rig`, `Specter`, `Aegis Responder`), 6 subsystem upgrade tracks, 8 specialist equipment modules with tradeoffs, appearance customization (patterns, decals, engine colors, ship name, cockpit themes), pilot certifications, achievements, and daily/weekly challenges.
+- **Living World & Story**: Animated station cranes and runway beacons, orbital traffic vessels, meteor showers/electrical storms/solar flares, dynamic eclipse lighting, destructible debris, animated hangar drones/steam, 4 factions with reputation tiers, Commander Elena Vance dispatcher, interactive character dialogues, 5-chapter campaign (*The Kepler Anomaly*), and environmental flight logs.
+- **Presentation, Audio & Production**: Cinematic mission intros, dynamic intensity soundtrack, distinct SFX, contextual radio chatter with subtitles, photo mode filters/FOV/hide-UI, replay bookmarks & multi-camera transforms, debrief flight path map, 3 save slots + autosave, adaptive performance presets, error recovery console, and 48 automated unit test files.
