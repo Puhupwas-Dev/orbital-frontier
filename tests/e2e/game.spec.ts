@@ -16,6 +16,8 @@ async function advanceFlight(page: Page, milliseconds: number): Promise<void> {
 }
 
 async function recoverFirstCore(page: Page): Promise<void> {
+  // Flight controls become active after the launch briefing finishes.
+  await advanceFlight(page, 2500);
   await page.keyboard.down('w');
   try {
     for (let frame = 0; frame < 40; frame++) {
@@ -50,7 +52,7 @@ test('renders the title screen with a live 3D sector and no application errors',
   await expect(page).toHaveTitle(/Orbital Frontier/);
   await expect(page.getByRole('heading', { name: /ORBITAL.*FRONTIER/ })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Begin expedition' })).toBeVisible();
-  await expect(page.locator('.mission-tab')).toHaveCount(5);
+  await expect(page.locator('.mission-tab')).toHaveCount(6);
   await page.waitForTimeout(500);
   expect(applicationErrors.get(page)).toEqual([]);
 });
@@ -88,7 +90,7 @@ test('freezes the mission clock while paused and while reading the manual', asyn
   await page.waitForTimeout(1200);
   await expect(page.locator('#mission-clock')).toHaveText(pausedTime!);
   await page.getByRole('button', { name: 'Resume expedition' }).click();
-  await page.getByRole('button', { name: /Flight manual/ }).click();
+  await page.locator('#manual-button').click();
   await expect(page.getByRole('dialog', { name: 'A pilot’s field guide.' })).toBeVisible();
   await page.getByRole('button', { name: 'Close flight manual' }).click();
   await expect(page.locator('#pause-screen')).toBeHidden();
@@ -114,6 +116,7 @@ test('fits a phone viewport and accepts touch flight input', async ({ browser })
   await page.goto('http://127.0.0.1:5173');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.getByRole('button', { name: 'Begin expedition' }).tap();
+  await expect(page.locator('#cinematic-intro')).toBeHidden();
   const thrust = page.getByRole('button', { name: 'Thrust forward' });
   await expect(thrust).toBeVisible();
   const point = await thrust.boundingBox();

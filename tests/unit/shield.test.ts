@@ -8,7 +8,7 @@ it('spends reserve once, absorbs an impact, and keeps a cooldown after protectio
   expect(state.fuel).toBe(75);
   expect(activateShield(state)).toBe(false);
   state.asteroids = [{ ...state.position, radius: 5, variant: 0, rotation: 0 }];
-  expect(stepFlight(state, IDLE_INPUT, 1 / 60)).toContainEqual({ type: 'impact', damage: 0 });
+  expect(stepFlight(state, IDLE_INPUT, 1 / 60)).toContainEqual(expect.objectContaining({ type: 'impact', damage: 0 }));
   expect(state.hull).toBe(100);
   for (let i = 0; i < 180; i++) stepFlight(state, IDLE_INPUT, 1 / 60);
   expect(state.shieldTime).toBe(0);
