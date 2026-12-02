@@ -55,7 +55,15 @@ export function readCheckpoint(storage?: Pick<CheckpointStorage, 'getItem'>): Fl
     state.shieldTime = c.shieldTime;
     state.shieldCooldown = c.shieldCooldown;
     state.immunity = c.immunity;
-    state.metrics = { damageTaken: metrics.damageTaken, maxSpeed: metrics.maxSpeed, boostSeconds: metrics.boostSeconds, travelled: metrics.travelled };
+    state.metrics = {
+      damageTaken: metrics.damageTaken,
+      maxSpeed: metrics.maxSpeed,
+      boostSeconds: metrics.boostSeconds,
+      travelled: metrics.travelled,
+      nearMisses: bounded(metrics.nearMisses, 0, 100000) ? metrics.nearMisses : 0,
+      emergenciesRepaired: bounded(metrics.emergenciesRepaired, 0, 100000) ? metrics.emergenciesRepaired : 0,
+      debrisCleared: bounded(metrics.debrisCleared, 0, 100000) ? metrics.debrisCleared : 0,
+    };
     state.cores.forEach(core => { core.collected = c.recovered.includes(core.id); });
     state.supplies.forEach(supply => { supply.collected = c.supplies.includes(supply.id); });
     state.collected = c.recovered.length;
