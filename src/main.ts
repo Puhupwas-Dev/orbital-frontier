@@ -59,6 +59,8 @@ import { renderDebriefFlightPath, showCinematicIntro } from './ui/cinematic';
 import { CodexModalUI } from './ui/codex_ui';
 import { MissionBoardUI } from './ui/mission_board_ui';
 import { ErrorRecoveryUI } from './ui/error_recovery_ui';
+import { StationServicesUI } from './ui/station_services_ui';
+import { SignalDecoderUI } from './ui/signal_decoder_ui';
 import type { AudioChannels, DifficultySettings, PerformanceSettings, PilotProfile } from './game/types';
 
 renderInterface(element('app'));
@@ -139,6 +141,8 @@ function syncPilotHeader(): void {
 }
 
 const codexUI = new CodexModalUI();
+const stationServicesUI = new StationServicesUI(() => pilotProfile, syncPilotHeader, showToast);
+const signalDecoderUI = new SignalDecoderUI(() => pilotProfile, syncPilotHeader, showToast);
 const missionBoardUI = new MissionBoardUI(() => pilotProfile, mission => {
   customContractMission = mission;
   missionId = mission.id;
@@ -688,6 +692,8 @@ element('card-story').addEventListener('click', () => factionsStoryUI.open());
 element('open-career-btn').addEventListener('click', () => careerSavesUI.open());
 element('open-codex-btn').addEventListener('click', () => codexUI.open());
 element('open-chains-btn').addEventListener('click', () => missionBoardUI.open());
+element('card-services')?.addEventListener('click', () => stationServicesUI.open());
+element('card-decoder')?.addEventListener('click', () => signalDecoderUI.open());
 
 document.querySelectorAll<HTMLButtonElement>('[data-power-preset]').forEach(btn => {
   btn.addEventListener('click', () => {

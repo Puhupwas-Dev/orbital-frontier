@@ -61,6 +61,8 @@ export function renderInterface(root: HTMLElement): void {
           <button class="deck-card" id="card-hangar"><span>SHIPYARD</span><strong>Upgrades &amp; Livery</strong></button>
           <button class="deck-card" id="card-atlas"><span>SECTOR MAP</span><strong>10 Charted Regions</strong></button>
           <button class="deck-card" id="card-story"><span>CAMPAIGN</span><strong>The Kepler Anomaly</strong></button>
+          <button class="deck-card" id="card-services"><span>DOCKYARD</span><strong>Repairs &amp; Exchange</strong></button>
+          <button class="deck-card" id="card-decoder"><span>SURVEY LAB</span><strong>Signal Triangulation</strong></button>
         </div>
       </div>
       <aside class="sector-note" aria-label="Expedition location"><span class="sector-cross">+</span><p>KEPLER EXPANSE</p><span>SECTOR 07 / OUTER ORBIT</span><div class="sector-line"></div><span class="sector-coordinate">38° 14′ N &nbsp; / &nbsp; 112° 08′ E</span></aside>

@@ -10,6 +10,7 @@ import type { PhotoCamera } from '../ui/photo';
 import { paintShip } from './paint';
 import type { Livery } from '../game/livery';
 import { FlightFXManager } from './fx';
+import { CelestialBackdrop } from './celestial';
 import type { PerformanceSettings } from '../game/types';
 
 interface Particle { velocity: THREE.Vector3; life: number }
@@ -35,6 +36,7 @@ export class OrbitalWorld {
   private particles: THREE.Points;
   private particleData: Particle[] = [];
   private fx: FlightFXManager;
+  private celestial: CelestialBackdrop;
   private targetCamera = new THREE.Vector3();
   private targetLook = new THREE.Vector3();
   private cameraLook = new THREE.Vector3();
@@ -119,6 +121,7 @@ export class OrbitalWorld {
     this.scene.add(this.particles);
 
     this.fx = new FlightFXManager(this.scene);
+    this.celestial = new CelestialBackdrop(this.scene);
 
     this.composer = new EffectComposer(this.renderer);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
@@ -320,6 +323,7 @@ export class OrbitalWorld {
 
   render(state: FlightState | null, dt: number, steer: number): void {
     this.time += dt;
+    this.celestial.update(dt, this.reducedMotion);
     const flying = !!state && state.phase === 'flying';
     this.shieldBubble.visible = !this.menu && !!state && state.shieldTime > 0;
     this.shieldBubble.rotation.y += flying ? dt : 0;
