@@ -57,6 +57,7 @@ export function renderInterface(root: HTMLElement): void {
           <button id="launch-button" class="primary-button"><span>Begin expedition</span>${icon('arrow')}</button>
           <span class="launch-note">ACTIVE SHIP: <b id="home-ship-name">PATHFINDER</b><br><span id="best-score">YOUR NEXT FRONTIER AWAITS</span></span>
         </div>
+        <div id="landing-showcase-slot"></div>
         <div class="quick-deck-cards">
           <button class="deck-card" id="card-hangar"><span>SHIPYARD</span><strong>Upgrades &amp; Livery</strong></button>
           <button class="deck-card" id="card-atlas"><span>SECTOR MAP</span><strong>10 Charted Regions</strong></button>

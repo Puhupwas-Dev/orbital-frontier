@@ -61,6 +61,7 @@ import { MissionBoardUI } from './ui/mission_board_ui';
 import { ErrorRecoveryUI } from './ui/error_recovery_ui';
 import { StationServicesUI } from './ui/station_services_ui';
 import { SignalDecoderUI } from './ui/signal_decoder_ui';
+import { renderLandingShowcase } from './ui/landing_showcase';
 import type { AudioChannels, DifficultySettings, PerformanceSettings, PilotProfile } from './game/types';
 
 renderInterface(element('app'));
@@ -137,6 +138,8 @@ function syncPilotHeader(): void {
   element('hud-ship-name').textContent = (pilotProfile.appearance.shipName || ship.name).toUpperCase();
   element('hud-ship-callsign').textContent = ship.callsign;
   element('app').dataset.cockpitTheme = pilotProfile.appearance.cockpitTheme;
+  const slot = document.getElementById('landing-showcase-slot');
+  if (slot) renderLandingShowcase(slot, pilotProfile);
   autosaveProfile(pilotProfile, difficultySettings);
 }
 
@@ -720,6 +723,8 @@ element('save-exit').addEventListener('click', () => {
 });
 window.addEventListener('beforeunload', () => {
   if (flight) saveCheckpoint(flight);
+  const slot = document.getElementById('landing-showcase-slot');
+  if (slot) renderLandingShowcase(slot, pilotProfile);
   autosaveProfile(pilotProfile, difficultySettings);
 });
 
