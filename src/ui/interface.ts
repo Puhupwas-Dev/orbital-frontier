@@ -32,6 +32,7 @@ export function renderInterface(root: HTMLElement): void {
         <button id="open-atlas-btn" class="text-button nav-chip">Sectors</button>
         <button id="open-factions-btn" class="text-button nav-chip">Story</button>
         <button id="open-chains-btn" class="text-button nav-chip">Chains</button>
+        <button id="open-trials-btn" class="text-button nav-chip">Trials</button>
         <button id="open-codex-btn" class="text-button nav-chip">Codex</button>
         <button id="open-career-btn" class="text-button nav-chip">Career</button>
         <button id="manual-button" class="text-button">Manual <span class="nav-index">↗</span></button>

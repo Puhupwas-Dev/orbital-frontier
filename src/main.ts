@@ -62,6 +62,7 @@ import { ErrorRecoveryUI } from './ui/error_recovery_ui';
 import { StationServicesUI } from './ui/station_services_ui';
 import { SignalDecoderUI } from './ui/signal_decoder_ui';
 import { renderLandingShowcase } from './ui/landing_showcase';
+import { TacticalScenariosUI } from './ui/tactical_scenarios_ui';
 import type { AudioChannels, DifficultySettings, PerformanceSettings, PilotProfile } from './game/types';
 
 renderInterface(element('app'));
@@ -146,6 +147,12 @@ function syncPilotHeader(): void {
 const codexUI = new CodexModalUI();
 const stationServicesUI = new StationServicesUI(() => pilotProfile, syncPilotHeader, showToast);
 const signalDecoderUI = new SignalDecoderUI(() => pilotProfile, syncPilotHeader, showToast);
+const tacticalScenariosUI = new TacticalScenariosUI((mission, diff) => {
+  customContractMission = mission;
+  difficultySettings = diff;
+  missionId = mission.id;
+  launch();
+});
 const missionBoardUI = new MissionBoardUI(() => pilotProfile, mission => {
   customContractMission = mission;
   missionId = mission.id;
@@ -697,6 +704,7 @@ element('open-codex-btn').addEventListener('click', () => codexUI.open());
 element('open-chains-btn').addEventListener('click', () => missionBoardUI.open());
 element('card-services')?.addEventListener('click', () => stationServicesUI.open());
 element('card-decoder')?.addEventListener('click', () => signalDecoderUI.open());
+element('open-trials-btn')?.addEventListener('click', () => tacticalScenariosUI.open());
 
 document.querySelectorAll<HTMLButtonElement>('[data-power-preset]').forEach(btn => {
   btn.addEventListener('click', () => {
